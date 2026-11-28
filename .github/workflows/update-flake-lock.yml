@@ -24,7 +24,6 @@ jobs:
         with:
           token: ${{ secrets.GH_TOKEN_FOR_UPDATES }}
 
-      # Auto-merge only waits for checks that branch protection on main requires.
       - if: steps.update.outputs.pull-request-number
         env:
           GH_TOKEN: ${{ secrets.GH_TOKEN_FOR_UPDATES }}
