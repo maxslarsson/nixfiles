@@ -7,10 +7,10 @@ Files are named by feature, not by configuration class. A feature contributes to
 ### Layout
 
 - `flake.nix`: inputs, systems, and the flake-parts module for `flake.modules`
-- `modules/configurations.nix`: declares `configurations.darwin.<name>` and `configurations.home.<name>`, and generates `darwinConfigurations` and `homeConfigurations` from them (importing the nix-darwin and home-manager flake-parts modules)
+- `modules/configurations.nix`: declares `configurations.darwin.<name>`, `configurations.nixos.<name>`, and `configurations.home.<name>`, and generates `darwinConfigurations`, `nixosConfigurations`, and `homeConfigurations` from them (importing the nix-darwin and home-manager flake-parts modules)
 - `modules/dev-shell.nix`: the dev shell for this repo
 - `modules/formatter.nix`: [treefmt-nix](https://github.com/numtide/treefmt-nix) config for `nix fmt` and its flake check
-- `modules/hosts/`: one file per machine (`macbook`), setting `configurations.darwin.<name>`
+- `modules/hosts/`: one file per machine (`macbook`, `hermes`), setting `configurations.darwin.<name>` or `configurations.nixos.<name>`
 - `modules/users/`: one file per home (`personal`, `work`), setting `configurations.home.<name>`, plus its system account on hosts that create one
 - everything else: features that feed the `base` modules
 
@@ -20,14 +20,20 @@ The repo must be cloned to `~/dev/nixfiles`: `~/.config/nvim` links to `modules/
 
 ```sh
 sudo darwin-rebuild switch --flake ~/dev/nixfiles#macbook
+sudo nixos-rebuild switch --flake ~/dev/nixfiles#hermes
 home-manager switch --flake ~/dev/nixfiles#work
 ```
 
 After the first switch, the fish abbreviation `update` pulls and re-switches the same configuration with [nh](https://github.com/nix-community/nh). `configurations.nix` adds it to every configuration.
 
-### Adding a NixOS host
+### Installing hermes
 
-1. In `configurations.nix`, add a `configurations.nixos` sibling of `darwin` that generates `flake.nixosConfigurations` with `inputs.nixpkgs.lib.nixosSystem`, its `update` running `nh os switch ~/dev/nixfiles#<name>`.
-2. Add `modules/hosts/<name>.nix` setting `configurations.nixos.<name>.module`.
-3. Give features with a system side a `flake.modules.nixos.base` (e.g. `home-manager.nix` imports `home-manager.nixosModules.home-manager`).
-4. Give the user a `flake.modules.nixos.<user>` that creates the account and sets `home-manager.users.<user>`.
+`hermes` is an Oracle Cloud VM. The first install erases its disk and partitions it with the disko layout in `modules/hosts/hermes.nix`. Run it from the Mac with [nixos-anywhere](https://github.com/nix-community/nixos-anywhere):
+
+```sh
+nix run github:nix-community/nixos-anywhere -- --flake ~/dev/nixfiles#hermes --target-host ubuntu@<ip> -i ~/.ssh/oracle_cloud_server --build-on remote
+```
+
+`--build-on remote` builds the system on hermes. The Mac's Linux builder cannot build the initrd, because the Mac's Nix store is case-insensitive.
+
+Then clone this repo to `~/dev/nixfiles` on hermes so that `update` works.

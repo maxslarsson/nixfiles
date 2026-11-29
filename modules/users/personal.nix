@@ -22,6 +22,17 @@
     home-manager.users.maxlarsson = config.flake.modules.homeManager.personal;
   };
 
+  flake.modules.nixos.personal =
+    { pkgs, ... }:
+    {
+      users.users.maxlarsson = {
+        isNormalUser = true;
+        extraGroups = [ "wheel" ];
+        shell = pkgs.fish;
+      };
+      home-manager.users.maxlarsson = config.flake.modules.homeManager.personal;
+    };
+
   configurations.home.personal = {
     system = "aarch64-darwin";
     module = {

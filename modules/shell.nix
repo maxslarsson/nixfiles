@@ -4,6 +4,8 @@
     fish.enable = true;
   };
 
+  flake.modules.nixos.base.programs.fish.enable = true;
+
   flake.modules.homeManager.base =
     { lib, pkgs, ... }:
     {

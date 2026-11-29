@@ -18,6 +18,13 @@
         }
       );
     };
+    nixos = lib.mkOption {
+      type = lib.types.lazyAttrsOf (
+        lib.types.submodule {
+          options.module = lib.mkOption { type = lib.types.deferredModule; };
+        }
+      );
+    };
     home = lib.mkOption {
       type = lib.types.lazyAttrsOf (
         lib.types.submodule {
@@ -47,6 +54,23 @@
         ];
       }
     ) config.configurations.darwin;
+
+    nixosConfigurations = lib.mapAttrs (
+      name:
+      { module }:
+      inputs.nixpkgs.lib.nixosSystem {
+        modules = [
+          module
+          {
+            home-manager.sharedModules = [
+              {
+                programs.fish.shellAbbrs.update = "git -C ~/dev/nixfiles pull && nh os switch ~/dev/nixfiles#${name} --ask";
+              }
+            ];
+          }
+        ];
+      }
+    ) config.configurations.nixos;
 
     homeConfigurations = lib.mapAttrs (
       name:
