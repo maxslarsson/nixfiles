@@ -16,6 +16,7 @@
           set -g fish_key_bindings fish_vi_key_bindings # Enable VIM keybinds
           set -g fish_color_command green
           set -g fish_color_error red
+          ${pkgs.any-nix-shell}/bin/any-nix-shell fish | source # Use fish in nix-shell and nix develop
         '';
         shellAbbrs = {
           c = "clear";
