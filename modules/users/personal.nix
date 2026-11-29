@@ -3,12 +3,8 @@
   flake.modules.homeManager.personal = {
     imports = [ config.flake.modules.homeManager.base ];
 
-    home = {
-      # Read the Home Manager release notes before changing
-      stateVersion = "25.05";
-      username = "maxlarsson";
-      homeDirectory = "/Users/maxlarsson";
-    };
+    # Read the Home Manager release notes before changing
+    home.stateVersion = "25.05";
 
     programs.git.settings.user = {
       name = "Max Larsson";
@@ -28,6 +24,13 @@
 
   configurations.home.personal = {
     system = "aarch64-darwin";
-    module = config.flake.modules.homeManager.personal;
+    module = {
+      imports = [ config.flake.modules.homeManager.personal ];
+
+      home = {
+        username = "maxlarsson";
+        homeDirectory = "/Users/maxlarsson";
+      };
+    };
   };
 }
