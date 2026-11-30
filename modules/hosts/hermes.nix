@@ -78,5 +78,24 @@
         # Lets nixos-rebuild --target-host copy closures from the Mac
         trusted-users = [ "@wheel" ];
       };
+
+      # Delete generations older than 30 days and dedupe the store, weekly
+      nix.gc = {
+        automatic = true;
+        dates = "weekly";
+        options = "--delete-older-than 30d";
+      };
+      nix.optimise.automatic = true;
+
+      # No swap partition. Compressed RAM swap keeps large builds from being OOM-killed
+      zramSwap.enable = true;
+
+      # Switch to main on GitHub daily. Kernel updates apply on the next manual reboot
+      system.autoUpgrade = {
+        enable = true;
+        flake = "github:maxslarsson/nixfiles#hermes";
+        dates = "04:00";
+        randomizedDelaySec = "45min";
+      };
     };
 }
