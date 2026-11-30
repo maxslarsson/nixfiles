@@ -1,7 +1,10 @@
 { config, inputs, ... }:
 {
   configurations.nixos.hermes.module =
-    { modulesPath, ... }:
+    nixosArgs@{ modulesPath, pkgs, ... }:
+    let
+      hermes = nixosArgs.config.services.hermes-agent;
+    in
     {
       imports = [
         config.flake.modules.nixos.base
@@ -70,13 +73,26 @@
 
       services.hermes-agent = {
         enable = true;
-        # A runtime path, so provider keys stay out of the world-readable store
-        environmentFiles = [ "/var/lib/hermes/env" ];
-        addToSystemPackages = true;
+        settings = {
+          model = {
+            provider = "anthropic";
+            default = "claude-opus-5-5";
+          };
+          fallback_providers = [
+            {
+              provider = "openai-codex";
+              model = "gpt-6.2-astra";
+            }
+          ];
+        };
       };
 
-      # The state dir is 2770 hermes:hermes and the CLI shares the service's HERMES_HOME
-      users.users.maxlarsson.extraGroups = [ "hermes" ];
+      # Hermes keeps auth.json 0600 and its home 0700, so the CLI must run as the service user
+      environment.systemPackages = [
+        (pkgs.writeShellScriptBin "hermes" ''
+          exec sudo -u ${hermes.user} env HOME=${hermes.stateDir} HERMES_HOME=${hermes.stateDir}/.hermes ${hermes.package}/bin/hermes "$@"
+        '')
+      ];
 
       # The account has no password, so SSH keys are the only auth
       security.sudo.wheelNeedsPassword = false;

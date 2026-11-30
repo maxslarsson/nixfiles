@@ -37,3 +37,12 @@ nix run github:nix-community/nixos-anywhere -- --flake ~/dev/nixfiles#hermes --t
 `--build-on remote` builds the system on hermes. The Mac's Linux builder cannot build the initrd, because the Mac's Nix store is case-insensitive.
 
 Then clone this repo to `~/dev/nixfiles` on hermes so that `update` works.
+
+Sign Hermes Agent in to the Claude and ChatGPT subscriptions on hermes. Each command prints a URL to open in a browser on any machine:
+
+```sh
+hermes auth add anthropic --type oauth
+hermes auth add openai-codex
+```
+
+The logins are stored in `/var/lib/hermes/.hermes/auth.json` and not in Nix, so a reinstall needs them again.
