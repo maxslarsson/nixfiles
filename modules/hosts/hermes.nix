@@ -81,7 +81,7 @@
           fallback_providers = [
             {
               provider = "openai-codex";
-              model = "gpt-6-sol";
+              model = "gpt-6.2-astra";
             }
           ];
         };
