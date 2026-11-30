@@ -19,6 +19,12 @@
         # Bedrock requires this for auto permission mode to be available
         sessionVariables.CLAUDE_CODE_ENABLE_AUTO_MODE = 1;
       };
+
+      # user.signingkey is set outside this flake
+      programs.git.settings = {
+        commit.gpgsign = true;
+        tag.gpgsign = true;
+      };
     };
   };
 }

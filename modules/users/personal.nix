@@ -42,6 +42,12 @@
         username = "maxlarsson";
         homeDirectory = "/Users/maxlarsson";
       };
+
+      programs.git.settings = {
+        user.signingkey = "/Users/maxlarsson/.ssh/git_signing.pub";
+        commit.gpgsign = true;
+        tag.gpgsign = true;
+      };
     };
   };
 }

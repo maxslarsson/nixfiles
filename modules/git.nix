@@ -14,10 +14,8 @@
           rerere.enabled = true;
           merge.tool = "nvimdiff";
 
-          # Sign commits with an SSH key. user.signingkey is set in per-machine config
+          # Sign with an SSH key. Hosts opt in by setting user.signingkey, commit.gpgsign, and tag.gpgsign
           gpg.format = "ssh";
-          commit.gpgsign = true;
-          tag.gpgsign = true;
         };
 
         ignores = [
