@@ -7,6 +7,7 @@
         config.flake.modules.nixos.base
         config.flake.modules.nixos.personal
         inputs.disko.nixosModules.disko
+        inputs.hermes-agent.nixosModules.default
         # virtio drivers for the OCI KVM guest
         (modulesPath + "/profiles/qemu-guest.nix")
       ];
@@ -66,6 +67,16 @@
       users.users.maxlarsson.openssh.authorizedKeys.keys = [
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMNKdFNPD9RV6/ja025GL6/rGQn3elCYnKHh1/HEUnDk oracle_cloud_server"
       ];
+
+      services.hermes-agent = {
+        enable = true;
+        # A runtime path, so provider keys stay out of the world-readable store
+        environmentFiles = [ "/var/lib/hermes/env" ];
+        addToSystemPackages = true;
+      };
+
+      # The state dir is 2770 hermes:hermes and the CLI shares the service's HERMES_HOME
+      users.users.maxlarsson.extraGroups = [ "hermes" ];
 
       # The account has no password, so SSH keys are the only auth
       security.sudo.wheelNeedsPassword = false;
