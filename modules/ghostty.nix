@@ -1,6 +1,6 @@
 {
-  flake.modules.homeManager.base =
-    { pkgs, ... }:
+  flake.modules.homeManager.ghostty =
+    { lib, pkgs, ... }:
     {
       fonts.fontconfig.enable = true;
       home.packages = [ pkgs.nerd-fonts.jetbrains-mono ];
@@ -24,6 +24,7 @@
           command = "${pkgs.fish}/bin/fish --interactive";
           window-padding-color = "extend-always";
           shell-integration-features = "ssh-env";
+          macos-titlebar-style = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin "hidden";
         };
       };
     };

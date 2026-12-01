@@ -12,6 +12,7 @@ Files are named by feature, not by configuration class. A feature contributes to
 - `modules/formatter.nix`: [treefmt-nix](https://github.com/numtide/treefmt-nix) config for `nix fmt` and its flake check
 - `modules/hosts/`: one file per machine (`macbook`, `hermes`), setting `configurations.darwin.<name>` or `configurations.nixos.<name>`
 - `modules/users/`: one file per home (`personal`, `work`), setting `configurations.home.<name>`, plus its system account on hosts that create one
+- `modules/ghostty.nix`: `homeManager.ghostty`, which stays out of `base` so that `hermes` doesn't get Ghostty or its font. `macbook` and the `personal` and `work` homes import it
 - everything else: features that feed the `base` modules
 
 The repo must be cloned to `~/dev/nixfiles`: `~/.config/nvim` links to `modules/neovim/nvim` in the checkout, so config edits apply without a rebuild.

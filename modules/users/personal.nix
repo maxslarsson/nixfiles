@@ -10,8 +10,6 @@
       name = "Max Larsson";
       email = "maxslarsson@gmail.com";
     };
-
-    programs.ghostty.settings.macos-titlebar-style = "hidden";
   };
 
   flake.modules.darwin.personal = {
@@ -36,7 +34,10 @@
   configurations.home.personal = {
     system = "aarch64-darwin";
     module = {
-      imports = [ config.flake.modules.homeManager.personal ];
+      imports = with config.flake.modules.homeManager; [
+        personal
+        ghostty
+      ];
 
       home = {
         username = "maxlarsson";
