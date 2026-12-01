@@ -20,6 +20,14 @@
 
       networking.hostName = "hermes";
 
+      # No display, so no fonts, icon or sound themes, desktop autostart, or MIME database
+      fonts.fontconfig.enable = false;
+      xdg.icons.enable = false;
+      xdg.sounds.enable = false;
+      xdg.autostart.enable = false;
+      xdg.mime.enable = false;
+      home-manager.users.maxlarsson.xdg.mime.enable = false;
+
       # Used for backwards compatibility, read the changelog before changing
       system.stateVersion = "27.05";
 
