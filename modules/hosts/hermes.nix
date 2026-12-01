@@ -73,6 +73,8 @@
 
       services.hermes-agent = {
         enable = true;
+        # A runtime path, so bot tokens stay out of the world-readable store
+        environmentFiles = [ "/var/lib/hermes/env" ];
         settings = {
           model = {
             provider = "anthropic";
