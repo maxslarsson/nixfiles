@@ -9,16 +9,18 @@
       imports = [
         config.flake.modules.nixos.base
         config.flake.modules.nixos.personal
-        inputs.disko.nixosModules.disko
         inputs.hermes-agent.nixosModules.default
-        # virtio drivers for the OCI KVM guest
-        (modulesPath + "/profiles/qemu-guest.nix")
+        # virtio drivers, serial console, OCI's NTP server, / and /boot by label, growing / with the volume
+        (modulesPath + "/virtualisation/oci-common.nix")
       ];
 
       nixpkgs.hostPlatform = "aarch64-linux";
       nixpkgs.config.allowUnfree = true;
 
       networking.hostName = "hermes";
+
+      # oci-common.nix defaults to systemd-networkd. Keep the dhcpcd that hermes was installed with
+      networking.useNetworkd = false;
 
       # No display, so no fonts, icon or sound themes, desktop autostart, or MIME database
       fonts.fontconfig.enable = false;
@@ -36,38 +38,9 @@
 
       # bootctl also installs the removable fallback EFI/BOOT/BOOTAA64.EFI, which OCI firmware boots
       boot.loader.systemd-boot.enable = true;
-      boot.loader.efi.canTouchEfiVariables = false;
 
-      # OCI serial console, for recovery
-      boot.kernelParams = [ "console=ttyAMA0,115200" ];
-
-      disko.devices.disk.main = {
-        device = "/dev/sda";
-        type = "disk";
-        content = {
-          type = "gpt";
-          partitions = {
-            ESP = {
-              size = "512M";
-              type = "EF00";
-              content = {
-                type = "filesystem";
-                format = "vfat";
-                mountpoint = "/boot";
-                mountOptions = [ "umask=0077" ];
-              };
-            };
-            root = {
-              size = "100%";
-              content = {
-                type = "filesystem";
-                format = "ext4";
-                mountpoint = "/";
-              };
-            };
-          };
-        };
-      };
+      # oci-common.nix mounts /boot without options. Keep the ESP readable by root only
+      fileSystems."/boot".options = [ "umask=0077" ];
 
       services.openssh = {
         enable = true;

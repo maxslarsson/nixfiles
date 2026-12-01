@@ -29,15 +29,11 @@ After the first switch, the fish abbreviation `update` pulls and re-switches the
 
 ### Installing hermes
 
-`hermes` is an Oracle Cloud VM. The first install erases its disk and partitions it with the disko layout in `modules/hosts/hermes.nix`. Run it from the Mac with [nixos-anywhere](https://github.com/nix-community/nixos-anywhere):
+`hermes` is an Oracle Cloud VM. `modules/hosts/hermes.nix` imports nixpkgs' `virtualisation/oci-common.nix`, which mounts `/` from the filesystem labeled `nixos` and `/boot` from the one labeled `ESP`. A reinstall needs a disk with those labels. nixpkgs' `virtualisation/oci-image.nix` builds an Oracle Cloud image with that layout.
 
-```sh
-nix run github:nix-community/nixos-anywhere -- --flake ~/dev/nixfiles#hermes --target-host ubuntu@<ip> -i ~/.ssh/oracle_cloud_server --build-on remote
-```
+Build hermes's system on hermes, not on the Mac. The Mac's Linux builder cannot build the initrd, because the Mac's Nix store is case-insensitive.
 
-`--build-on remote` builds the system on hermes. The Mac's Linux builder cannot build the initrd, because the Mac's Nix store is case-insensitive.
-
-Then clone this repo to `~/dev/nixfiles` on hermes so that `update` works.
+Clone this repo to `~/dev/nixfiles` on hermes so that `update` works.
 
 Sign Hermes Agent in to the Claude and ChatGPT subscriptions on hermes. Each command prints a URL to open in a browser on any machine:
 
