@@ -7,7 +7,14 @@ vim.pack.add {
   'https://github.com/nvim-telescope/telescope-fzf-native.nvim',
 }
 
+local rg_hidden = { '--hidden', '--glob=!.git' }
+
 require('telescope').setup {
+  pickers = {
+    find_files = { find_command = vim.list_extend({ 'rg', '--files', '--color', 'never' }, rg_hidden) },
+    live_grep = { additional_args = rg_hidden },
+    grep_string = { additional_args = rg_hidden },
+  },
   extensions = {
     ['ui-select'] = {
       require('telescope.themes').get_dropdown(),
