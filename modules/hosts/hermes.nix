@@ -1,14 +1,27 @@
 { config, inputs, ... }:
+let
+  inherit (config.flake.modules) nixos;
+in
 {
   configurations.nixos.hermes.module =
-    nixosArgs@{ modulesPath, pkgs, ... }:
+    {
+      config,
+      modulesPath,
+      pkgs,
+      ...
+    }:
     let
-      hermes = nixosArgs.config.services.hermes-agent;
+      hermes = config.services.hermes-agent;
+
+      # Hermes keeps auth.json 0600 and its home 0700, so the CLI must run as the service user
+      hermesCli = pkgs.writeShellScriptBin "hermes" ''
+        exec sudo -u ${hermes.user} env HOME=${hermes.stateDir} HERMES_HOME=${hermes.stateDir}/.hermes ${hermes.package}/bin/hermes "$@"
+      '';
     in
     {
       imports = [
-        config.flake.modules.nixos.base
-        config.flake.modules.nixos.personal
+        nixos.base
+        nixos.personal
         inputs.hermes-agent.nixosModules.default
         # virtio drivers, serial console, OCI's NTP server, / and /boot by label, growing / with the volume
         (modulesPath + "/virtualisation/oci-common.nix")
@@ -67,12 +80,7 @@
         };
       };
 
-      # Hermes keeps auth.json 0600 and its home 0700, so the CLI must run as the service user
-      environment.systemPackages = [
-        (pkgs.writeShellScriptBin "hermes" ''
-          exec sudo -u ${hermes.user} env HOME=${hermes.stateDir} HERMES_HOME=${hermes.stateDir}/.hermes ${hermes.package}/bin/hermes "$@"
-        '')
-      ];
+      environment.systemPackages = [ hermesCli ];
 
       # The account has no password, so SSH keys are the only auth
       security.sudo.wheelNeedsPassword = false;
