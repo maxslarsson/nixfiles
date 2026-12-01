@@ -25,6 +25,18 @@
           l = "ls -alh";
           v = "nvim";
           gg = "lazygit";
+          gst = "git status";
+          gss = "git status -s";
+          ga = "git add";
+          gaa = "git add --all";
+          gc = "git commit -v";
+          gcm = "git commit -m";
+          gd = "git diff";
+          gsw = "git switch";
+          gswc = "git switch --create";
+          gl = "git pull";
+          gp = "git push";
+          glog = "git log --oneline --decorate --graph";
         };
         functions.mdcd = "mkdir -p $argv; and cd $argv[-1]";
         plugins = with pkgs.fishPlugins; [
