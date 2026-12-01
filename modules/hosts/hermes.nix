@@ -19,9 +19,6 @@
 
       networking.hostName = "hermes";
 
-      # oci-common.nix defaults to systemd-networkd. Keep the dhcpcd that hermes was installed with
-      networking.useNetworkd = false;
-
       # No display, so no fonts, icon or sound themes, desktop autostart, or MIME database
       fonts.fontconfig.enable = false;
       xdg.icons.enable = false;
