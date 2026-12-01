@@ -96,13 +96,5 @@
 
       # No swap partition. Compressed RAM swap keeps large builds from being OOM-killed
       zramSwap.enable = true;
-
-      # Switch to main on GitHub daily. Kernel updates apply on the next manual reboot
-      system.autoUpgrade = {
-        enable = true;
-        flake = "github:maxslarsson/nixfiles#hermes";
-        dates = "04:00";
-        randomizedDelaySec = "45min";
-      };
     };
 }
