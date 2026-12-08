@@ -66,6 +66,9 @@ vim.api.nvim_create_autocmd('LspAttach', {
   end,
 })
 
+-- Use this repo, never the open project, since getFlake on a project copies all of it into the store
+local nixfiles = '(builtins.getFlake "git+file://' .. vim.env.HOME .. '/dev/nixfiles")'
+
 -- Language servers. Completion capabilities are auto-registered by blink.cmp.
 ---@type table<string, vim.lsp.Config>
 local servers = {
@@ -83,21 +86,15 @@ local servers = {
   nixd = {
     settings = {
       nixd = {
-        nixpkgs = {
-          expr = 'import (builtins.getFlake(toString ./.)).inputs.nixpkgs { }',
-        },
         formatting = {
           command = { 'nixfmt' },
         },
         options = {
-          -- nixos = {
-          --   expr = '(builtins.getFlake ("git+file://" + toString ./.)).nixosConfigurations.k-on.options',
-          -- },
           nix_darwin = {
-            expr = '(builtins.getFlake ("git+file://" + toString ./.)).darwinConfigurations.macbook.options',
+            expr = nixfiles .. '.darwinConfigurations.macbook.options',
           },
           home_manager = {
-            expr = '(builtins.getFlake ("git+file://" + toString ./.)).homeConfigurations.personal.options',
+            expr = nixfiles .. '.homeConfigurations.personal.options',
           },
         },
       },
