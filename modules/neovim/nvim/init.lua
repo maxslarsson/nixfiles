@@ -152,4 +152,11 @@ require 'plugins.lsp'
 require 'plugins.format'
 require 'plugins.treesitter'
 
+-- vim.pack writes every plugin on disk back into the lockfile, so delete those this config no longer adds
+local unused = {}
+for _, p in ipairs(vim.pack.get(nil, { info = false })) do
+  if not p.active then table.insert(unused, p.spec.name) end
+end
+if #unused > 0 then vim.pack.del(unused) end
+
 -- vim: ts=2 sts=2 sw=2 et
