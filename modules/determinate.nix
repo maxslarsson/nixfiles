@@ -3,7 +3,7 @@
   flake.modules.darwin.base = {
     imports = [ inputs.determinate.darwinModules.default ];
 
-    # The Native Linux Builder's default is 8 GiB
+    # 24 GiB, up from the Native Linux Builder's default of 8 GiB
     determinateNix.determinateNixd.builder.memoryBytes = 24 * 1024 * 1024 * 1024;
 
     # The installer wrote these files, so let the first switch replace them.
