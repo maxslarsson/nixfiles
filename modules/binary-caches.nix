@@ -6,6 +6,13 @@ let
   };
 in
 {
+  # Determinate's NixOS module still reads nix.settings, so Linux needs no branch
   flake.modules.nixos.base.nix.settings = settings;
-  flake.modules.darwin.base.determinateNix.customSettings = settings;
+
+  flake.modules.darwin.base =
+    { config, lib, ... }:
+    lib.mkMerge [
+      (lib.mkIf config.determinateNix.enable { determinateNix.customSettings = settings; })
+      (lib.mkIf (!config.determinateNix.enable) { nix.settings = settings; })
+    ];
 }
