@@ -5,8 +5,7 @@
 
     determinateNix.enable = lib.mkDefault true;
 
-    # 24 GiB
-    determinateNix.determinateNixd.builder.memoryBytes = 24 * 1024 * 1024 * 1024;
+    determinateNix.determinateNixd.builder.memoryBytes = 24 * 1024 * 1024 * 1024; # 24 GiB
 
     # Requires a case-sensitive store, see the README
     determinateNix.customSettings.use-case-hack = false;
