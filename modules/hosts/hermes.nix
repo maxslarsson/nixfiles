@@ -56,6 +56,8 @@ in
         enable = true;
         settings.PasswordAuthentication = false;
         settings.KbdInteractiveAuthentication = false;
+        settings.PermitRootLogin = "no";
+        settings.AllowUsers = [ "maxlarsson" ];
       };
 
       users.users.maxlarsson.openssh.authorizedKeys.keys = [
@@ -112,6 +114,14 @@ in
         options = "--delete-older-than 30d";
       };
       nix.optimise.automatic = true;
+
+      # 04:00 UTC follows update-flake-lock.yml. Reboots only for kernel or initrd changes
+      system.autoUpgrade = {
+        enable = true;
+        flake = "github:maxslarsson/nixfiles#hermes";
+        dates = "04:00";
+        allowReboot = true;
+      };
 
       # No swap partition. Compressed RAM swap keeps large builds from being OOM-killed
       zramSwap.enable = true;
