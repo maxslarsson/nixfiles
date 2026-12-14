@@ -25,6 +25,12 @@ sudo nixos-rebuild switch --flake ~/dev/nixfiles#hermes
 home-manager switch --flake ~/dev/nixfiles#work
 ```
 
+On a Mac, install Determinate Nix with a case-sensitive store before the first switch. `modules/determinate.nix` sets `use-case-hack = false`, which is safe only on a case-sensitive store:
+
+```sh
+curl -fsSL https://install.determinate.systems/nix | sh -s -- install macos --case-sensitive --extra-conf 'use-case-hack = false'
+```
+
 After the first switch, the fish abbreviation `update` pulls and re-switches the same configuration with [nh](https://github.com/nix-community/nh). `configurations.nix` adds it to every configuration.
 
 ### Installing hermes
