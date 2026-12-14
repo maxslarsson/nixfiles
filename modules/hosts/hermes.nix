@@ -82,6 +82,14 @@ in
 
       environment.systemPackages = [ hermesCli ];
 
+      home-manager.users.maxlarsson = {
+        imports = [ inputs.rex.homeManagerModules.default ];
+        services.rex.enable = true;
+        programs.rex.enable = false;
+      };
+
+      users.users.maxlarsson.linger = true;
+
       # The account has no password, so SSH keys are the only auth
       security.sudo.wheelNeedsPassword = false;
 
