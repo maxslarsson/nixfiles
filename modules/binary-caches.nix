@@ -13,6 +13,6 @@ in
     { config, lib, ... }:
     lib.mkMerge [
       (lib.mkIf config.determinateNix.enable { determinateNix.customSettings = settings; })
-      (lib.mkIf (!config.determinateNix.enable) { nix.settings = settings; })
+      (lib.mkIf config.nix.enable { nix.settings = settings; })
     ];
 }
