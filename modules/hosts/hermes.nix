@@ -85,7 +85,10 @@ in
       home-manager.users.maxlarsson = {
         imports = [ inputs.rex.homeManagerModules.default ];
         services.rex.enable = true;
-        programs.rex.enable = false;
+        programs.rex = {
+          enable = true;
+          sshGuard = false;
+        };
       };
 
       users.users.maxlarsson.linger = true;
