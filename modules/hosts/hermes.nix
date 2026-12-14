@@ -115,11 +115,11 @@ in
       };
       nix.optimise.automatic = true;
 
-      # 04:00 UTC follows update-flake-lock.yml. Reboots only for kernel or initrd changes
+      # Sunday 04:00 UTC follows that night's update-flake-lock.yml. Reboots only for kernel or initrd changes
       system.autoUpgrade = {
         enable = true;
         flake = "github:maxslarsson/nixfiles#hermes";
-        dates = "04:00";
+        dates = "Sun 04:00";
         allowReboot = true;
       };
 
