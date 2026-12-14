@@ -43,12 +43,12 @@
           # Gruvbox theme
           {
             name = "gruvbox";
-            src = gruvbox.src;
+            inherit (gruvbox) src;
           }
           # Prompt
           {
             name = "tide";
-            src = tide.src;
+            inherit (tide) src;
           }
         ];
       };
