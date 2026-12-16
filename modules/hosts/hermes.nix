@@ -31,6 +31,7 @@ in
       nixpkgs.config.allowUnfree = true;
 
       networking.hostName = "hermes";
+      time.timeZone = "America/New_York";
 
       # No display, so no fonts, icon or sound themes, desktop autostart, or MIME database
       fonts.fontconfig.enable = false;
@@ -124,11 +125,13 @@ in
       };
       nix.optimise.automatic = true;
 
-      # Sunday 04:00 UTC follows that night's update-flake-lock.yml. Reboots only for kernel or initrd changes
+      # Sunday 04:00 New York time follows that night's update-flake-lock.yml. Reboots only for kernel or initrd changes
       system.autoUpgrade = {
         enable = true;
         flake = "github:maxslarsson/nixfiles#hermes";
         dates = "Sun 04:00";
+        # --upgrade only runs nix-channel --update, and a flake build reads no channels
+        upgrade = false;
         allowReboot = true;
       };
 
