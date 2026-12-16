@@ -26,6 +26,7 @@
     };
 
     # Activation unloads any daemon whose plist changed, so a store path here would kill this job mid-switch
+    # Replace with system.autoUpgrade if https://github.com/nix-darwin/nix-darwin/pull/1682 lands
     launchd.daemons.darwin-auto-upgrade.serviceConfig = {
       ProgramArguments = [
         "/bin/sh"
