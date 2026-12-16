@@ -1,4 +1,8 @@
 { config, ... }:
+let
+  # changeme. NixOS sets it only when it creates the account
+  initialHashedPassword = "$y$j9T$O8qhW62LWJ93tmUSfAUYK/$yUrcR6xRgI3gO8E7OupqYjnoNUaQ..6/exPP8q.pAI4";
+in
 {
   flake.modules.homeManager.personal = {
     imports = [ config.flake.modules.homeManager.base ];
@@ -21,15 +25,22 @@
   };
 
   flake.modules.nixos.personal =
-    { pkgs, ... }:
+    { lib, pkgs, ... }:
     {
       users.users.maxlarsson = {
         isNormalUser = true;
         extraGroups = [ "wheel" ];
         shell = pkgs.fish;
-        # changeme. NixOS sets it only when it creates the account
-        initialHashedPassword = "$y$j9T$O8qhW62LWJ93tmUSfAUYK/$yUrcR6xRgI3gO8E7OupqYjnoNUaQ..6/exPP8q.pAI4";
+        inherit initialHashedPassword;
       };
+
+      # NixOS can't force a password change, so warn while the initial password is still set
+      system.preSwitchChecks.initialPassword = ''
+        if [ "$(${pkgs.getent}/bin/getent shadow maxlarsson | ${pkgs.coreutils}/bin/cut -d: -f2)" \
+          = "${lib.escape [ "$" ] initialHashedPassword}" ]; then
+          echo "warning: maxlarsson's password is still changeme. Run passwd" >&2
+        fi
+      '';
       home-manager.users.maxlarsson = config.flake.modules.homeManager.personal;
     };
 
