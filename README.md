@@ -28,6 +28,8 @@ On a new Mac, install Determinate Nix with a case-sensitive store before the fir
 curl -fsSL https://install.determinate.systems/nix | sh -s -- install macos --case-sensitive --extra-conf 'use-case-hack = false'
 ```
 
+Nix doesn't set the `maxlarsson` password. Both sudo and the serial console need it. On a new hermes, run `passwd maxlarsson` as root before the first switch or boot into this config. Once that config is active, no account can use sudo without the password, because root's password is locked. Use a different password from the Mac's.
+
 On a new hermes, sign Hermes Agent in. The logins live in `/var/lib/hermes/.hermes/auth.json`, outside Nix.
 
 ```sh
