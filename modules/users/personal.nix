@@ -27,8 +27,7 @@
         isNormalUser = true;
         extraGroups = [ "wheel" ];
         shell = pkgs.fish;
-        # changeme. NixOS sets it only when it creates the account
-        initialHashedPassword = "$y$j9T$O8qhW62LWJ93tmUSfAUYK/$yUrcR6xRgI3gO8E7OupqYjnoNUaQ..6/exPP8q.pAI4";
+        initialPassword = "changeme";
       };
 
       # NixOS can't force a password change. It records day 1 as the last change for accounts it creates
