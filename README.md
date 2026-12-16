@@ -6,7 +6,7 @@ Nix config for my machines, all built from one flake.
 - `hermes` is a NixOS VM on Oracle Cloud. It runs [Hermes Agent](https://github.com/NousResearch/hermes-agent) on Claude Opus with a GPT fallback, plus a Rex terminal server.
 - `personal` and `work` are standalone home-manager configs, for my Mac and a Linux machine at work.
 
-Every machine gets fish with the tide prompt, Neovim, lazygit, Claude Code, and Codex, plus Ghostty where there's a screen. The Mac also gets Determinate Nix, Touch ID for sudo, and a pile of macOS defaults. It's all Gruvbox.
+Every machine gets fish with the tide prompt, Neovim, lazygit, Claude Code, and Codex, plus Ghostty where there's a screen. `macbook` and `hermes` share one tailnet. The Mac also gets Determinate Nix, Touch ID for sudo, and a pile of macOS defaults. It's all Gruvbox.
 
 The layout follows the [dendritic pattern](https://github.com/mightyiam/dendritic). Every `.nix` file in `modules/` is a flake-parts module. Most configure one feature, like `git.nix` or `macos.nix`, for every machine that uses it. `modules/hosts/` and `modules/users/` define the machines.
 
@@ -34,3 +34,7 @@ On a new hermes, sign Hermes Agent in. The logins live in `/var/lib/hermes/.herm
 hermes auth add anthropic --type oauth
 hermes auth add openai-codex
 ```
+
+On a new Mac, install the [Standalone Tailscale app from Tailscale's package server](https://pkgs.tailscale.com/stable/#macos) and sign in. Avoid the App Store version. Nix doesn't install it, so the switch prints a warning until it's there.
+
+On a new hermes, run `sudo tailscale up`, open the URL it prints, and sign in to the same tailnet as the Mac. Then disable key expiry for hermes in the Tailscale admin console. Otherwise the server drops off the tailnet when its node key expires, after 180 days by default.
