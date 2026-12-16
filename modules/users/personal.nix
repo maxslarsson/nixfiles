@@ -1,8 +1,4 @@
 { config, ... }:
-let
-  # changeme. NixOS sets it only when it creates the account
-  initialHashedPassword = "$y$j9T$O8qhW62LWJ93tmUSfAUYK/$yUrcR6xRgI3gO8E7OupqYjnoNUaQ..6/exPP8q.pAI4";
-in
 {
   flake.modules.homeManager.personal = {
     imports = [ config.flake.modules.homeManager.base ];
@@ -25,20 +21,20 @@ in
   };
 
   flake.modules.nixos.personal =
-    { lib, pkgs, ... }:
+    { pkgs, ... }:
     {
       users.users.maxlarsson = {
         isNormalUser = true;
         extraGroups = [ "wheel" ];
         shell = pkgs.fish;
-        inherit initialHashedPassword;
+        # changeme. NixOS sets it only when it creates the account
+        initialHashedPassword = "$y$j9T$O8qhW62LWJ93tmUSfAUYK/$yUrcR6xRgI3gO8E7OupqYjnoNUaQ..6/exPP8q.pAI4";
       };
 
-      # NixOS can't force a password change, so warn while the initial password is still set
+      # NixOS can't force a password change. It records day 1 as the last change for accounts it creates
       system.preSwitchChecks.initialPassword = ''
-        if [ "$(${pkgs.getent}/bin/getent shadow maxlarsson | ${pkgs.coreutils}/bin/cut -d: -f2)" \
-          = "${lib.escape [ "$" ] initialHashedPassword}" ]; then
-          echo "warning: maxlarsson's password is still changeme. Run passwd" >&2
+        if ${pkgs.gnugrep}/bin/grep -q '^maxlarsson:[^:]*:1:' /etc/shadow; then
+          echo "warning: maxlarsson has never changed its password. Run passwd" >&2
         fi
       '';
       home-manager.users.maxlarsson = config.flake.modules.homeManager.personal;
