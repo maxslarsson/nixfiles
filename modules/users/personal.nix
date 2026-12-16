@@ -42,6 +42,7 @@
           echo "warning: maxlarsson has never changed its password. Run passwd" >&2
         fi
       '';
+
       home-manager.users.maxlarsson = config.flake.modules.homeManager.personal;
     };
 
