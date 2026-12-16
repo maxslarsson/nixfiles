@@ -103,15 +103,6 @@ in
 
       users.users.maxlarsson.linger = true;
 
-      nix.settings = {
-        experimental-features = [
-          "nix-command"
-          "flakes"
-        ];
-        # Lets nixos-rebuild --target-host copy closures from the Mac
-        trusted-users = [ "@wheel" ];
-      };
-
       # Delete generations older than 30 days and dedupe the store, weekly
       nix.gc = {
         automatic = true;
