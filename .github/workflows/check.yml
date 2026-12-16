@@ -27,3 +27,31 @@ jobs:
 
       - run: nix flake check --all-systems --no-build --no-update-lock-file
       - run: nix flake check --no-update-lock-file
+
+  build:
+    name: Build ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macbook (aarch64-darwin)
+            runner: macos-latest
+            installable: .#darwinConfigurations.macbook.system
+          - name: hermes (aarch64-linux)
+            runner: ubuntu-24.04-arm
+            installable: .#nixosConfigurations.hermes.config.system.build.toplevel
+          - name: work (x86_64-linux)
+            runner: ubuntu-latest
+            installable: .#homeConfigurations.work.activationPackage
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Determinate Nix
+        uses: DeterminateSystems/determinate-nix-action@cd3e3d6d91e9e7ba9b416a3ad5e5ea1fbc2c072f # v3.25.0
+
+      - env:
+          INSTALLABLE: ${{ matrix.installable }}
+        run: nix build --no-update-lock-file --no-link --print-build-logs "$INSTALLABLE"
