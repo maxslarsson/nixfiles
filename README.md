@@ -28,6 +28,8 @@ On a new Mac, install Determinate Nix with a case-sensitive store before the fir
 curl -fsSL https://install.determinate.systems/nix | sh -s -- install macos --case-sensitive --extra-conf 'use-case-hack = false'
 ```
 
+On a new Mac, install the [Standalone Tailscale app from Tailscale's package server](https://pkgs.tailscale.com/stable/#macos) and sign in. Avoid the App Store version. Nix doesn't install it, so each switch prints a warning until the app is installed and signed in.
+
 Nix doesn't set the `maxlarsson` password. Both sudo and the serial console need it. On a new hermes, run `passwd maxlarsson` as root before the first switch or boot into this config. Once that config is active, no account can use sudo without the password, because root's password is locked. Use a different password from the Mac's.
 
 On a new hermes, sign Hermes Agent in. The logins live in `/var/lib/hermes/.hermes/auth.json`, outside Nix.
@@ -36,7 +38,5 @@ On a new hermes, sign Hermes Agent in. The logins live in `/var/lib/hermes/.herm
 hermes auth add anthropic --type oauth
 hermes auth add openai-codex
 ```
-
-On a new Mac, install the [Standalone Tailscale app from Tailscale's package server](https://pkgs.tailscale.com/stable/#macos) and sign in. Avoid the App Store version. Nix doesn't install it, so the switch prints a warning until it's there.
 
 On a new hermes, run `sudo tailscale up`, open the URL it prints, and sign in to the same tailnet as the Mac. Then disable key expiry for hermes in the Tailscale admin console. Otherwise the server drops off the tailnet when its node key expires, after 180 days by default.
