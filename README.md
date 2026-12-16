@@ -6,7 +6,7 @@ Nix config for my machines, all built from one flake.
 - `hermes` is a NixOS VM on Oracle Cloud. It runs [Hermes Agent](https://github.com/NousResearch/hermes-agent) on Claude Opus with a GPT fallback, plus a Rex terminal server.
 - `personal` and `work` are standalone home-manager configs, for my Mac and a Linux machine at work.
 
-Every machine gets fish with the tide prompt, Neovim, lazygit, Claude Code, and Codex, plus Ghostty where there's a screen. The Mac also gets Determinate Nix, Touch ID for sudo, and a pile of macOS defaults. It's all Gruvbox.
+Every machine gets fish with the tide prompt, Neovim, lazygit, Claude Code, and Codex, plus Ghostty where there's a screen. `macbook` and `hermes` share one tailnet. The Mac also gets Determinate Nix, Touch ID for sudo, and a pile of macOS defaults. It's all Gruvbox.
 
 The layout follows the [dendritic pattern](https://github.com/mightyiam/dendritic). Every `.nix` file in `modules/` is a flake-parts module. Most configure one feature, like `git.nix` or `macos.nix`, for every machine that uses it. `modules/hosts/` and `modules/users/` define the machines.
 
@@ -28,9 +28,15 @@ On a new Mac, install Determinate Nix with a case-sensitive store before the fir
 curl -fsSL https://install.determinate.systems/nix | sh -s -- install macos --case-sensitive --extra-conf 'use-case-hack = false'
 ```
 
+On a new Mac, install the [Tailscale app from Tailscale's download page](https://tailscale.com/download/mac) and sign in. Nix doesn't install it, so each switch prints a warning until the app is installed and connected.
+
+A new NixOS host creates `maxlarsson` with the password `changeme`. sudo and the serial console both ask for it, so run `passwd` after the first login. Each switch warns until you do. Use a different password from the Mac's.
+
 On a new hermes, sign Hermes Agent in. The logins live in `/var/lib/hermes/.hermes/auth.json`, outside Nix.
 
 ```sh
 hermes auth add anthropic --type oauth
 hermes auth add openai-codex
 ```
+
+On a new hermes, run `sudo tailscale up`, open the URL it prints, and sign in to the same tailnet as the Mac. Then disable key expiry for hermes in the Tailscale admin console. Otherwise the server drops off the tailnet when its node key expires, after 180 days by default.

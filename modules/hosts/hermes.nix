@@ -55,8 +55,6 @@ in
 
       services.openssh = {
         enable = true;
-        settings.PasswordAuthentication = false;
-        settings.KbdInteractiveAuthentication = false;
         settings.PermitRootLogin = "no";
         settings.AllowUsers = [ "maxlarsson" ];
       };
@@ -104,9 +102,6 @@ in
       };
 
       users.users.maxlarsson.linger = true;
-
-      # The account has no password, so SSH keys are the only auth
-      security.sudo.wheelNeedsPassword = false;
 
       nix.settings = {
         experimental-features = [
