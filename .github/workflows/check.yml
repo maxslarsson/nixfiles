@@ -39,7 +39,7 @@ jobs:
             runner: macos-latest
             installable: .#darwinConfigurations.macbook.system
           - name: hermes (aarch64-linux)
-            runner: ubuntu-24.04-arm
+            runner: ubuntu-26.04-arm
             installable: .#nixosConfigurations.hermes.config.system.build.toplevel
           - name: work (x86_64-linux)
             runner: ubuntu-latest
