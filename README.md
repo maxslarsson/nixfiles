@@ -20,7 +20,7 @@ sudo nixos-rebuild switch --flake ~/dev/nixfiles#hermes
 home-manager switch --flake ~/dev/nixfiles#work
 ```
 
-After the first switch, `update` pulls and switches again.
+After the first switch, `update` pulls and switches again. `macbook` also switches to the latest `main` from GitHub every night at 04:00, and `hermes` every Sunday at 04:00. The Mac logs each run to `/var/log/darwin-auto-upgrade.log`.
 
 On a new Mac, install Determinate Nix with a case-sensitive store before the first switch. `modules/determinate.nix` turns off `use-case-hack`, which is only safe on that kind of store.
 

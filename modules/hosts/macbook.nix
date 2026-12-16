@@ -24,5 +24,22 @@
       commit.gpgsign = true;
       tag.gpgsign = true;
     };
+
+    # Activation unloads any daemon whose plist changed, so a store path here would kill this job mid-switch
+    launchd.daemons.darwin-auto-upgrade.serviceConfig = {
+      ProgramArguments = [
+        "/bin/sh"
+        "-c"
+        "/bin/wait4path /nix/store && /bin/date && exec /run/current-system/sw/bin/darwin-rebuild switch --refresh --flake github:maxslarsson/nixfiles#macbook"
+      ];
+      StartCalendarInterval = [
+        {
+          Hour = 4;
+          Minute = 0;
+        }
+      ];
+      StandardOutPath = "/var/log/darwin-auto-upgrade.log";
+      StandardErrorPath = "/var/log/darwin-auto-upgrade.log";
+    };
   };
 }
