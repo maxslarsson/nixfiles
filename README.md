@@ -28,7 +28,7 @@ On a new Mac, install Determinate Nix with a case-sensitive store before the fir
 curl -fsSL https://install.determinate.systems/nix | sh -s -- install macos --case-sensitive --extra-conf 'use-case-hack = false'
 ```
 
-On a new Mac, install the [Standalone Tailscale app from Tailscale's package server](https://pkgs.tailscale.com/stable/#macos) and sign in. Avoid the App Store version. Nix doesn't install it, so each switch prints a warning until the app is installed and signed in.
+On a new Mac, install the [Tailscale app from Tailscale's download page](https://tailscale.com/download/mac) and sign in. Nix doesn't install it, so each switch prints a warning until the app is installed and connected.
 
 Nix doesn't set the `maxlarsson` password. Both sudo and the serial console need it. On a new hermes, run `passwd maxlarsson` as root before the first switch or boot into this config. Once that config is active, no account can use sudo without the password, because root's password is locked. Use a different password from the Mac's.
 
