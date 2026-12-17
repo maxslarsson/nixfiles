@@ -93,6 +93,8 @@ in
           tailscale = {
             enable = true;
             hostname = "${config.networking.hostName}-rex";
+            allowTailnetMembers = true;
+            advertiseTags = [ "tag:rex" ];
           };
         };
         programs.rex = {
