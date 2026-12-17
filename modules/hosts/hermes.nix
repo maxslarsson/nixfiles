@@ -88,7 +88,13 @@ in
 
       home-manager.users.maxlarsson = {
         imports = [ inputs.rex.homeManagerModules.default ];
-        services.rex.enable = true;
+        services.rex = {
+          enable = true;
+          tailscale = {
+            enable = true;
+            hostname = "hermes-rex";
+          };
+        };
         programs.rex = {
           enable = true;
           sshGuard = false;
