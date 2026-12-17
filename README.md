@@ -8,6 +8,8 @@ Nix config for my machines, all built from one flake.
 
 Every machine gets fish with the tide prompt, Neovim, lazygit, Claude Code, and Codex, plus Ghostty where there's a screen. `macbook` and `hermes` share one tailnet. The Mac also gets Determinate Nix, Touch ID for sudo, and a pile of macOS defaults. It's all Gruvbox.
 
+The Mac runs nixpkgs' Linux builder VM as a remote builder named `linux-builder-vz`, which boots on the first connection and powers off after 10 idle minutes. Linux builds go to it by default, and `--builders ''` sends a build to Determinate's Native Linux Builder instead. `sudo ssh linux-builder-vz` opens a shell in the VM.
+
 The layout follows the [dendritic pattern](https://github.com/mightyiam/dendritic). Every `.nix` file in `modules/` is a flake-parts module. Most configure one feature, like `git.nix` or `macos.nix`, for every machine that uses it. `modules/hosts/` and `modules/users/` define the machines.
 
 ## Setup
