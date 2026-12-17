@@ -92,7 +92,7 @@ in
           enable = true;
           tailscale = {
             enable = true;
-            hostname = "hermes-rex";
+            hostname = "${config.networking.hostName}-rex";
           };
         };
         programs.rex = {
