@@ -57,12 +57,13 @@
       '';
 
       launchd.daemons.${hostName} = {
-        environment.NIX_SSL_CERT_FILE = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
+        environment = {
+          NIX_SSL_CERT_FILE = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
+          # The guest gets its CA certificates through TMPDIR, and macOS prunes /tmp
+          TMPDIR = workingDirectory;
+        };
         script = ''
           set -eo pipefail
-          # The guest gets its CA certificates through TMPDIR, and macOS prunes /tmp
-          export TMPDIR=/run/org.nixos.${hostName}
-          mkdir -p $TMPDIR
           # vzvm skips the reset line when launchd stops it, so start from an empty disk
           rm -f ${guest.vz.diskImage}
           ${lib.getExe builder.add-keys}
