@@ -21,13 +21,21 @@
       };
       guest = builder.nixosConfig.virtualisation;
 
+      poweredOff = "guest stopped; next connection boots it again";
+      # If vzvm rewords the line, fail the build instead of silently keeping the disk
+      vzvmPrintsPoweredOff = pkgs.runCommand "vzvm-prints-powered-off" { } ''
+        grep -qaF ${lib.escapeShellArg poweredOff} ${lib.getExe guest.vz.package}
+        touch $out
+      '';
+
       # The store's disk only grows, so replace it with an empty sparse file at power-off
       resetDiskOnPowerOff = pkgs.writeShellScript "${hostName}-reset-disk" ''
+        # Checked by ${vzvmPrintsPoweredOff}
         disk=${guest.vz.diskImage}
         while IFS= read -r line; do
           printf '%s\n' "$line"
           case $line in
-            *"guest stopped; next connection boots it again"*)
+            *${lib.escapeShellArg poweredOff}*)
               ${pkgs.coreutils}/bin/rm -f "$disk.new"
               ${pkgs.coreutils}/bin/truncate -s ${toString guest.diskSize}M "$disk.new"
               ${pkgs.coreutils}/bin/mv -f "$disk.new" "$disk"
@@ -43,16 +51,17 @@
 
       launchd.daemons.${hostName} = {
         environment.NIX_SSL_CERT_FILE = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
-        # create-builder shares certs with the guest through TMPDIR, and macOS prunes /tmp
         script = ''
-          set -o pipefail
+          set -eo pipefail
+          # The guest gets its CA certificates through TMPDIR, and macOS prunes /tmp
           export TMPDIR=/run/org.nixos.${hostName}
-          rm -rf $TMPDIR
           mkdir -p $TMPDIR
-          trap "rm -rf $TMPDIR" EXIT
           # vzvm skips the reset line when launchd stops it, so start from an empty disk
           rm -f ${guest.vz.diskImage}
-          ${lib.getExe builder} 2>&1 | ${resetDiskOnPowerOff}
+          ${lib.getExe builder.add-keys}
+          # Share the public key from here, not the store, where garbage collection could delete it
+          ${pkgs.coreutils}/bin/install -D -m 444 keys/builder_ed25519.pub guest-keys/builder_ed25519.pub
+          KEYS=$PWD/guest-keys ${lib.getExe builder.nixosConfig.system.build.vm} 2>&1 | ${resetDiskOnPowerOff}
         '';
         serviceConfig = {
           KeepAlive = true;
@@ -92,6 +101,8 @@
             supportedFeatures = [
               "benchmark"
               "big-parallel"
+              "devnet"
+              "uid-range"
             ];
             # nixpkgs' nixos/modules/profiles/keys/ssh_host_ed25519_key.pub
             publicHostKey = "c3NoLWVkMjU1MTkgQUFBQUMzTnphQzFsWkRJMU5URTVBQUFBSUpCV2N4Yi9CbGFxdDFhdU90RStGOFFVV3JVb3RpQzVxQkorVXVFV2RWQ2Igcm9vdEBuaXhvcwo=";
