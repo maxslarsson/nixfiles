@@ -1,9 +1,13 @@
 {
   flake.modules.darwin.base =
-    { lib, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       hostName = "linux-builder-vz";
-      # Not /var/lib/linux-builder: nix-darwin's activation deletes it
       workingDirectory = "/var/lib/${hostName}";
       identityFile = "/etc/nix/builder_ed25519";
 
@@ -52,6 +56,13 @@
       };
     in
     {
+      assertions = [
+        {
+          assertion = workingDirectory != config.nix.linux-builder.workingDirectory;
+          message = "The vz Linux builder can't use ${workingDirectory}: nix-darwin's activation deletes it while nix.linux-builder is off.";
+        }
+      ];
+
       system.activationScripts.preActivation.text = ''
         mkdir -p ${workingDirectory}
       '';
