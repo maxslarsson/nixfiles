@@ -54,6 +54,19 @@
           fi
         '';
       };
+
+      startBuilder = pkgs.writeShellApplication {
+        name = "${hostName}-start";
+        runtimeInputs = [ pkgs.coreutils ];
+        text = ''
+          # vzvm skips the reset line when launchd stops it, so start from an empty disk
+          rm -f ${guest.vz.diskImage}
+          ${lib.getExe builder.add-keys}
+          # Share the public key from here, not the store, where garbage collection could delete it
+          install -D -m 444 keys/builder_ed25519.pub guest-keys/builder_ed25519.pub
+          KEYS=$PWD/guest-keys ${lib.getExe builder.nixosConfig.system.build.vm} 2>&1 | ${resetDiskOnPowerOff}
+        '';
+      };
     in
     {
       assertions = [
@@ -73,15 +86,7 @@
           # The guest gets its CA certificates through TMPDIR, and macOS prunes /tmp
           TMPDIR = workingDirectory;
         };
-        script = ''
-          set -eo pipefail
-          # vzvm skips the reset line when launchd stops it, so start from an empty disk
-          rm -f ${guest.vz.diskImage}
-          ${lib.getExe builder.add-keys}
-          # Share the public key from here, not the store, where garbage collection could delete it
-          ${pkgs.coreutils}/bin/install -D -m 444 keys/builder_ed25519.pub guest-keys/builder_ed25519.pub
-          KEYS=$PWD/guest-keys ${lib.getExe builder.nixosConfig.system.build.vm} 2>&1 | ${resetDiskOnPowerOff}
-        '';
+        command = lib.getExe startBuilder;
         serviceConfig = {
           KeepAlive = true;
           RunAtLoad = true;
