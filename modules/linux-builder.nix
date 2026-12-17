@@ -28,30 +28,29 @@
       poweredOff = "guest stopped; next connection boots it again";
 
       # The store's disk only grows, so replace it with an empty sparse file at power-off
-      resetDiskOnPowerOff = pkgs.writeTextFile {
+      resetDiskOnPowerOff = pkgs.writeShellApplication {
         name = "${hostName}-reset-disk";
-        executable = true;
+        runtimeInputs = [ pkgs.coreutils ];
+        # vzvm aborts once its stderr closes, so the filter must outlive any failed command
+        bashOptions = [ ];
         text = ''
-          #!${pkgs.runtimeShell}
-          disk=${guest.vz.diskImage}
+          disk=${lib.escapeShellArg guest.vz.diskImage}
           while IFS= read -r line; do
             printf '%s\n' "$line"
             case $line in
               *${lib.escapeShellArg poweredOff}*)
-                ${pkgs.coreutils}/bin/rm -f "$disk.new"
-                ${pkgs.coreutils}/bin/truncate -s ${toString guest.diskSize}M "$disk.new"
-                ${pkgs.coreutils}/bin/mv -f "$disk.new" "$disk"
+                rm -f "$disk.new"
+                truncate -s ${toString guest.diskSize}M "$disk.new" && mv -f "$disk.new" "$disk"
                 ;;
             esac
           done
         '';
         # If vzvm rewords the line, fail the build instead of silently keeping the disk
-        checkPhase = ''
-          ${pkgs.stdenv.shellDryRun} "$target"
-          if ! grep -qaF ${lib.escapeShellArg poweredOff} ${lib.getExe guest.vz.package}; then
+        derivationArgs.postCheck = ''
+          grep -qaF ${lib.escapeShellArg poweredOff} ${lib.getExe guest.vz.package} || {
             echo ${lib.escapeShellArg "vzvm no longer prints \"${poweredOff}\". Update modules/linux-builder.nix"} >&2
             exit 1
-          fi
+          }
         '';
       };
 
@@ -64,7 +63,7 @@
           ${lib.getExe builder.add-keys}
           # Share the public key from here, not the store, where garbage collection could delete it
           install -D -m 444 keys/builder_ed25519.pub guest-keys/builder_ed25519.pub
-          KEYS=$PWD/guest-keys ${lib.getExe builder.nixosConfig.system.build.vm} 2>&1 | ${resetDiskOnPowerOff}
+          KEYS=$PWD/guest-keys ${lib.getExe builder.nixosConfig.system.build.vm} 2>&1 | ${lib.getExe resetDiskOnPowerOff}
         '';
       };
     in
