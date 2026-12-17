@@ -31,8 +31,11 @@
       resetDiskOnPowerOff = pkgs.writeShellApplication {
         name = "${hostName}-reset-disk";
         runtimeInputs = [ pkgs.coreutils ];
-        # vzvm aborts once its stderr closes, so the filter must outlive any failed command
-        bashOptions = [ ];
+        # No errexit: vzvm aborts once its stderr closes, so the filter must outlive a failed command
+        bashOptions = [
+          "nounset"
+          "pipefail"
+        ];
         text = ''
           disk=${lib.escapeShellArg guest.vz.diskImage}
           while IFS= read -r line; do
