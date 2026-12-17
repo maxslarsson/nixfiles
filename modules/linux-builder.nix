@@ -22,27 +22,34 @@
       guest = builder.nixosConfig.virtualisation;
 
       poweredOff = "guest stopped; next connection boots it again";
-      # If vzvm rewords the line, fail the build instead of silently keeping the disk
-      vzvmPrintsPoweredOff = pkgs.runCommand "vzvm-prints-powered-off" { } ''
-        grep -qaF ${lib.escapeShellArg poweredOff} ${lib.getExe guest.vz.package}
-        touch $out
-      '';
 
       # The store's disk only grows, so replace it with an empty sparse file at power-off
-      resetDiskOnPowerOff = pkgs.writeShellScript "${hostName}-reset-disk" ''
-        # Checked by ${vzvmPrintsPoweredOff}
-        disk=${guest.vz.diskImage}
-        while IFS= read -r line; do
-          printf '%s\n' "$line"
-          case $line in
-            *${lib.escapeShellArg poweredOff}*)
-              ${pkgs.coreutils}/bin/rm -f "$disk.new"
-              ${pkgs.coreutils}/bin/truncate -s ${toString guest.diskSize}M "$disk.new"
-              ${pkgs.coreutils}/bin/mv -f "$disk.new" "$disk"
-              ;;
-          esac
-        done
-      '';
+      resetDiskOnPowerOff = pkgs.writeTextFile {
+        name = "${hostName}-reset-disk";
+        executable = true;
+        text = ''
+          #!${pkgs.runtimeShell}
+          disk=${guest.vz.diskImage}
+          while IFS= read -r line; do
+            printf '%s\n' "$line"
+            case $line in
+              *${lib.escapeShellArg poweredOff}*)
+                ${pkgs.coreutils}/bin/rm -f "$disk.new"
+                ${pkgs.coreutils}/bin/truncate -s ${toString guest.diskSize}M "$disk.new"
+                ${pkgs.coreutils}/bin/mv -f "$disk.new" "$disk"
+                ;;
+            esac
+          done
+        '';
+        # If vzvm rewords the line, fail the build instead of silently keeping the disk
+        checkPhase = ''
+          ${pkgs.stdenv.shellDryRun} "$target"
+          if ! grep -qaF ${lib.escapeShellArg poweredOff} ${lib.getExe guest.vz.package}; then
+            echo ${lib.escapeShellArg "vzvm no longer prints \"${poweredOff}\". Update modules/linux-builder.nix"} >&2
+            exit 1
+          fi
+        '';
+      };
     in
     {
       system.activationScripts.preActivation.text = ''
