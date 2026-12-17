@@ -10,6 +10,7 @@
       builder = pkgs.darwin.linux-builder-vz.override {
         modules = [
           {
+            networking.hostName = hostName;
             virtualisation.cores = 8;
             virtualisation.darwin-builder = {
               memorySize = 20 * 1024;
