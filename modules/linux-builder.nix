@@ -58,7 +58,7 @@
 
       launchd.daemons.${hostName} = {
         environment = {
-          NIX_SSL_CERT_FILE = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
+          NIX_SSL_CERT_FILE = "/etc/nix/macos-keychain.crt";
           # The guest gets its CA certificates through TMPDIR, and macOS prunes /tmp
           TMPDIR = workingDirectory;
         };
