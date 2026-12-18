@@ -122,6 +122,7 @@ in
     modules = [
       nixosModules.base
       nixosModules.personal
+      nixosModules.tailscale
       configuration
     ];
   };

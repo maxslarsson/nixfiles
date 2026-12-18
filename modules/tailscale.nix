@@ -1,5 +1,5 @@
 {
-  flake.nixosModules.base =
+  flake.nixosModules.tailscale =
     { config, lib, ... }:
     {
       services.tailscale.enable = true;
@@ -11,7 +11,7 @@
       '';
     };
 
-  flake.darwinModules.base =
+  flake.darwinModules.tailscale =
     { config, ... }:
     {
       # Runs as the user, because any admin can replace /Applications/Tailscale.app

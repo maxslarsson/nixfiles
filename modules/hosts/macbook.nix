@@ -30,6 +30,7 @@ in
     modules = [
       darwinModules.base
       darwinModules.personal
+      darwinModules.tailscale
       configuration
     ];
   };
