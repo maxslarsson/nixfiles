@@ -135,6 +135,7 @@ in
       '';
 
       determinateNix = {
+        determinateNixd.builder.state = "disabled";
         distributedBuilds = true;
         customSettings.builders-use-substitutes = true;
         buildMachines = [
