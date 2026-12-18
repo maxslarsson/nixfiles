@@ -98,7 +98,6 @@
         };
       };
 
-      # vzvm listens on IPv4 only. "localhost" tries ::1 first, where any user could listen
       environment.etc."ssh/ssh_config.d/100-${hostName}.conf".text = ''
         Host ${hostName}
           User builder
