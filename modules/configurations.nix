@@ -6,13 +6,6 @@
 }:
 {
   options.configurations = {
-    darwin = lib.mkOption {
-      type = lib.types.lazyAttrsOf (
-        lib.types.submodule {
-          options.module = lib.mkOption { type = lib.types.deferredModule; };
-        }
-      );
-    };
     nixos = lib.mkOption {
       type = lib.types.lazyAttrsOf (
         lib.types.submodule {
@@ -33,23 +26,6 @@
   };
 
   config.flake = {
-    darwinConfigurations = lib.mapAttrs (
-      name:
-      { module }:
-      inputs.nix-darwin.lib.darwinSystem {
-        modules = [
-          module
-          {
-            home-manager.sharedModules = [
-              {
-                programs.fish.shellAbbrs.update = "git -C ~/dev/nixfiles pull && nh darwin switch ~/dev/nixfiles#${name} --ask";
-              }
-            ];
-          }
-        ];
-      }
-    ) config.configurations.darwin;
-
     nixosConfigurations = lib.mapAttrs (
       name:
       { module }:
