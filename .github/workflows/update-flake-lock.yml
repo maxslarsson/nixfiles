@@ -30,4 +30,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GH_TOKEN_FOR_UPDATES }}
           PR_NUMBER: ${{ steps.update.outputs.pull-request-number }}
-        run: gh pr merge "$PR_NUMBER" --auto --rebase
+        run: gh pr merge "$PR_NUMBER" --auto --squash
