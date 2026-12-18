@@ -31,7 +31,7 @@
       resetDiskOnPowerOff = pkgs.writeShellApplication {
         name = "${hostName}-reset-disk";
         runtimeInputs = [ pkgs.coreutils ];
-        # No errexit: vzvm aborts once its stderr closes, so the filter must outlive a failed command
+        # No errexit: if the filter exits, vzvm aborts at its next log line, so a failed command must not end it
         bashOptions = [
           "nounset"
           "pipefail"
