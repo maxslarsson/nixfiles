@@ -14,7 +14,7 @@
       builder = pkgs.darwin.linux-builder-vz.override {
         modules = [
           (
-            { modulesPath, ... }:
+            { modulesPath, pkgs, ... }:
             {
               networking.hostName = hostName;
               virtualisation.cores = 8;
@@ -32,6 +32,9 @@
               security.sudo.enable = false;
               services.lvm.enable = false;
               system.switch.enable = false;
+
+              # A vz guest gets its device tree from Virtualization.framework. Without the kernel's own, the kernel isn't in the binary cache and builds from source
+              boot.kernelPackages = pkgs.linuxPackagesFor (pkgs.linux.override { buildDTBs = false; });
             }
           )
         ];
