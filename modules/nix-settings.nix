@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.base.nix.settings.experimental-features = [
+  flake.nixosModules.base.nix.settings.experimental-features = [
     "nix-command"
     "flakes"
   ];

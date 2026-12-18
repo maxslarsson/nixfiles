@@ -1,9 +1,7 @@
 { config, inputs, ... }:
 let
-  inherit (config.flake.modules) nixos;
-in
-{
-  configurations.nixos.hermes.module =
+  inherit (config.flake) nixosModules;
+  configuration =
     {
       config,
       modulesPath,
@@ -20,9 +18,6 @@ in
     in
     {
       imports = [
-        nixos.base
-        nixos.personal
-        nixos.tailscale
         inputs.hermes-agent.nixosModules.default
         (modulesPath + "/virtualisation/oci-common.nix")
       ];
@@ -94,6 +89,7 @@ in
 
       home-manager.users.maxlarsson = {
         imports = [ inputs.rex.homeManagerModules.default ];
+        programs.fish.shellAbbrs.update = "git -C ~/dev/nixfiles pull && nh os switch ~/dev/nixfiles#hermes --ask";
         services.rex = {
           enable = true;
           tailscale = {
@@ -120,4 +116,14 @@ in
 
       zramSwap.enable = true;
     };
+in
+{
+  flake.nixosConfigurations.hermes = inputs.nixpkgs.lib.nixosSystem {
+    modules = [
+      nixosModules.base
+      nixosModules.personal
+      nixosModules.tailscale
+      configuration
+    ];
+  };
 }

@@ -1,7 +1,24 @@
-{ config, ... }:
+{ config, inputs, ... }:
+let
+  inherit (config.flake) homeModules;
+  configuration = {
+    home = {
+      username = "maxlarsson";
+      homeDirectory = "/Users/maxlarsson";
+    };
+
+    programs.git.settings = {
+      user.signingkey = "/Users/maxlarsson/.ssh/git_signing.pub";
+      commit.gpgsign = true;
+      tag.gpgsign = true;
+    };
+
+    programs.fish.shellAbbrs.update = "git -C ~/dev/nixfiles pull && nh home switch ~/dev/nixfiles#personal --ask";
+  };
+in
 {
-  flake.modules.homeManager.personal = {
-    imports = [ config.flake.modules.homeManager.base ];
+  flake.homeModules.personal = {
+    imports = [ config.flake.homeModules.base ];
 
     # Read the Home Manager release notes before changing
     home.stateVersion = "25.05";
@@ -12,15 +29,15 @@
     };
   };
 
-  flake.modules.darwin.personal = {
+  flake.darwinModules.personal = {
     users.users.maxlarsson = {
       name = "maxlarsson";
       home = "/Users/maxlarsson";
     };
-    home-manager.users.maxlarsson = config.flake.modules.homeManager.personal;
+    home-manager.users.maxlarsson = config.flake.homeModules.personal;
   };
 
-  flake.modules.nixos.personal =
+  flake.nixosModules.personal =
     { pkgs, ... }:
     {
       users.users.maxlarsson = {
@@ -43,27 +60,18 @@
         fi
       '';
 
-      home-manager.users.maxlarsson = config.flake.modules.homeManager.personal;
+      home-manager.users.maxlarsson = config.flake.homeModules.personal;
     };
 
-  configurations.home.personal = {
-    system = "aarch64-darwin";
-    module = {
-      imports = with config.flake.modules.homeManager; [
-        personal
-        ghostty
-      ];
-
-      home = {
-        username = "maxlarsson";
-        homeDirectory = "/Users/maxlarsson";
-      };
-
-      programs.git.settings = {
-        user.signingkey = "/Users/maxlarsson/.ssh/git_signing.pub";
-        commit.gpgsign = true;
-        tag.gpgsign = true;
-      };
+  flake.homeConfigurations.personal = inputs.home-manager.lib.homeManagerConfiguration {
+    pkgs = import inputs.nixpkgs {
+      system = "aarch64-darwin";
+      config.allowUnfree = true;
     };
+    modules = [
+      homeModules.personal
+      homeModules.ghostty
+      configuration
+    ];
   };
 }

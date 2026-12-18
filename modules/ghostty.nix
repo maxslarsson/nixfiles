@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.ghostty =
+  flake.homeModules.ghostty =
     { lib, pkgs, ... }:
     {
       fonts.fontconfig.enable = true;

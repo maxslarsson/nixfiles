@@ -1,5 +1,5 @@
 {
-  flake.modules.darwin.base =
+  flake.darwinModules.base =
     { config, ... }:
     {
       # Enable Touch ID authentication for sudo
