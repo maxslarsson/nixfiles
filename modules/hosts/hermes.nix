@@ -41,6 +41,9 @@ in
       xdg.mime.enable = false;
       home-manager.users.maxlarsson.xdg.mime.enable = false;
 
+      documentation.info.enable = false;
+      documentation.doc.enable = false;
+
       # Used for backwards compatibility, read the changelog before changing
       system.stateVersion = "27.05";
 
