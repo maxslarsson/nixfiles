@@ -68,6 +68,14 @@ in
 
       services.hermes-agent = {
         enable = true;
+        # Hermes can't install a missing integration at runtime into the read-only store
+        package = inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.minimal.override {
+          extraDependencyGroups = [
+            "telegram"
+            "anthropic"
+            "stt-whisper"
+          ];
+        };
         # A runtime path, so bot tokens stay out of the world-readable store
         environmentFiles = [ "/var/lib/hermes/env" ];
         settings = {
