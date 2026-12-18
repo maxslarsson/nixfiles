@@ -1,7 +1,7 @@
 { config, ... }:
 {
-  flake.modules.homeManager.personal = {
-    imports = [ config.flake.modules.homeManager.base ];
+  flake.homeModules.personal = {
+    imports = [ config.flake.homeModules.base ];
 
     # Read the Home Manager release notes before changing
     home.stateVersion = "25.05";
@@ -12,15 +12,15 @@
     };
   };
 
-  flake.modules.darwin.personal = {
+  flake.darwinModules.personal = {
     users.users.maxlarsson = {
       name = "maxlarsson";
       home = "/Users/maxlarsson";
     };
-    home-manager.users.maxlarsson = config.flake.modules.homeManager.personal;
+    home-manager.users.maxlarsson = config.flake.homeModules.personal;
   };
 
-  flake.modules.nixos.personal =
+  flake.nixosModules.personal =
     { pkgs, ... }:
     {
       users.users.maxlarsson = {
@@ -43,13 +43,13 @@
         fi
       '';
 
-      home-manager.users.maxlarsson = config.flake.modules.homeManager.personal;
+      home-manager.users.maxlarsson = config.flake.homeModules.personal;
     };
 
   configurations.home.personal = {
     system = "aarch64-darwin";
     module = {
-      imports = with config.flake.modules.homeManager; [
+      imports = with config.flake.homeModules; [
         personal
         ghostty
       ];

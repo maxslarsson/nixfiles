@@ -1,6 +1,6 @@
 { config, inputs, ... }:
 let
-  inherit (config.flake.modules) nixos;
+  inherit (config.flake) nixosModules;
 in
 {
   configurations.nixos.hermes.module =
@@ -20,8 +20,8 @@ in
     in
     {
       imports = [
-        nixos.base
-        nixos.personal
+        nixosModules.base
+        nixosModules.personal
         inputs.hermes-agent.nixosModules.default
         (modulesPath + "/virtualisation/oci-common.nix")
       ];

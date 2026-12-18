@@ -1,7 +1,7 @@
 { config, inputs, ... }:
 {
   configurations.darwin.macbook.module = {
-    imports = with config.flake.modules.darwin; [
+    imports = with config.flake.darwinModules; [
       base
       personal
     ];
@@ -17,7 +17,7 @@
 
     system.primaryUser = "maxlarsson";
 
-    home-manager.users.maxlarsson.imports = [ config.flake.modules.homeManager.ghostty ];
+    home-manager.users.maxlarsson.imports = [ config.flake.homeModules.ghostty ];
 
     home-manager.users.maxlarsson.programs.git.settings = {
       user.signingkey = "/Users/maxlarsson/.ssh/git_signing.pub";

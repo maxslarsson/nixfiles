@@ -3,7 +3,7 @@
   configurations.home.work = {
     system = "x86_64-linux";
     module = {
-      imports = with config.flake.modules.homeManager; [
+      imports = with config.flake.homeModules; [
         base
         ghostty
       ];

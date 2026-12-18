@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.base =
+  flake.homeModules.base =
     { config, pkgs, ... }:
     {
       # nvim-treesitter shells out to the CLI to compile parsers
