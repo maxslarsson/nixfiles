@@ -11,10 +11,25 @@
       workingDirectory = "/var/lib/${hostName}";
       identityFile = "/etc/nix/builder_ed25519";
 
+      # A vz guest gets its device tree from Virtualization.framework, so copy just the kernel's Image and leave its dtbs behind
+      kernelImageOnly =
+        kernel:
+        let
+          image = pkgs.runCommand "${kernel.name}-image" { } ''
+            install -D -m 444 ${kernel}/${kernel.target} $out/${kernel.target}
+          '';
+        in
+        kernel
+        // {
+          inherit (image) outPath;
+          # boot.kernelPackages re-applies kernelPatches with override, which would bring back the whole store path
+          override = args: kernelImageOnly (kernel.override args);
+        };
+
       builder = pkgs.darwin.linux-builder-vz.override {
         modules = [
           (
-            { modulesPath, ... }:
+            { modulesPath, pkgs, ... }:
             {
               networking.hostName = hostName;
               virtualisation.cores = 8;
@@ -32,6 +47,11 @@
               security.sudo.enable = false;
               services.lvm.enable = false;
               system.switch.enable = false;
+
+              hardware.deviceTree.enable = false;
+              boot.kernelPackages = pkgs.linuxPackages.extend (
+                _: prev: { kernel = kernelImageOnly prev.kernel; }
+              );
             }
           )
         ];
