@@ -49,6 +49,8 @@ in
 
       # bootctl also installs the removable fallback EFI/BOOT/BOOTAA64.EFI, which OCI firmware boots
       boot.loader.systemd-boot.enable = true;
+      # Each kernel and initrd pair takes 93 MiB of the 511 MiB ESP
+      boot.loader.systemd-boot.configurationLimit = 4;
 
       # oci-common.nix mounts /boot without options. Keep the ESP readable by root only
       fileSystems."/boot".options = [ "umask=0077" ];
