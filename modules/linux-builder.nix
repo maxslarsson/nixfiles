@@ -63,7 +63,7 @@
           # vzvm skips the reset line when launchd stops it, so start from an empty disk
           rm -f ${guest.vz.diskImage}
           KEYS=$PWD/keys ${lib.getExe builder.add-keys}
-          # Share the public key from here, not the store, where garbage collection could delete it
+          # nixpkgs' run-builder shares this key from the Nix store, where garbage collection can delete it
           mkdir -p guest-keys
           install -m 444 keys/builder_ed25519.pub guest-keys/
           KEYS=$PWD/guest-keys ${lib.getExe builder.nixosConfig.system.build.vm} 2>&1 | ${lib.getExe resetDiskOnPowerOff}
