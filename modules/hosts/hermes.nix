@@ -29,6 +29,7 @@ in
 
       nixpkgs.hostPlatform = "aarch64-linux";
       nixpkgs.config.allowUnfree = true;
+      nixpkgs.overlays = [ inputs.hermes-agent.overlays.default ];
 
       networking.hostName = "hermes";
       time.timeZone = "America/New_York";
@@ -73,6 +74,14 @@ in
 
       services.hermes-agent = {
         enable = true;
+        # defaultDependencyGroups replaces the full package's groups, and Hermes can't install a missing one at runtime into the read-only store
+        package = pkgs.hermes-agent.override {
+          defaultDependencyGroups = [
+            "telegram"
+            "anthropic"
+            "stt-whisper"
+          ];
+        };
         # A runtime path, so bot tokens stay out of the world-readable store
         environmentFiles = [ "/var/lib/hermes/env" ];
         settings = {
@@ -117,16 +126,6 @@ in
         options = "--delete-older-than 30d";
       };
       nix.optimise.automatic = true;
-
-      # Sunday 04:00 New York time follows that night's update-flake-lock.yml. Reboots only for kernel or initrd changes
-      system.autoUpgrade = {
-        enable = true;
-        flake = "github:maxslarsson/nixfiles#hermes";
-        dates = "Sun 04:00";
-        # --upgrade only runs nix-channel --update, and a flake build reads no channels
-        upgrade = false;
-        allowReboot = true;
-      };
 
       # No swap partition. Compressed RAM swap keeps large builds from being OOM-killed
       zramSwap.enable = true;
