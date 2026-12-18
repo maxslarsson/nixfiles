@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, inputs, ... }:
 {
   flake.homeModules.personal = {
     imports = [ config.flake.homeModules.base ];
@@ -46,24 +46,31 @@
       home-manager.users.maxlarsson = config.flake.homeModules.personal;
     };
 
-  configurations.home.personal = {
-    system = "aarch64-darwin";
-    module = {
-      imports = with config.flake.homeModules; [
-        personal
-        ghostty
-      ];
-
-      home = {
-        username = "maxlarsson";
-        homeDirectory = "/Users/maxlarsson";
-      };
-
-      programs.git.settings = {
-        user.signingkey = "/Users/maxlarsson/.ssh/git_signing.pub";
-        commit.gpgsign = true;
-        tag.gpgsign = true;
-      };
+  flake.homeConfigurations.personal = inputs.home-manager.lib.homeManagerConfiguration {
+    pkgs = import inputs.nixpkgs {
+      system = "aarch64-darwin";
+      config.allowUnfree = true;
     };
+    modules = [
+      {
+        imports = with config.flake.homeModules; [
+          personal
+          ghostty
+        ];
+
+        home = {
+          username = "maxlarsson";
+          homeDirectory = "/Users/maxlarsson";
+        };
+
+        programs.git.settings = {
+          user.signingkey = "/Users/maxlarsson/.ssh/git_signing.pub";
+          commit.gpgsign = true;
+          tag.gpgsign = true;
+        };
+
+        programs.fish.shellAbbrs.update = "git -C ~/dev/nixfiles pull && nh home switch ~/dev/nixfiles#personal --ask";
+      }
+    ];
   };
 }
