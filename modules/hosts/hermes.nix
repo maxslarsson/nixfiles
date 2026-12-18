@@ -29,6 +29,7 @@ in
 
       nixpkgs.hostPlatform = "aarch64-linux";
       nixpkgs.config.allowUnfree = true;
+      nixpkgs.overlays = [ inputs.hermes-agent.overlays.default ];
 
       networking.hostName = "hermes";
       time.timeZone = "America/New_York";
@@ -68,9 +69,9 @@ in
 
       services.hermes-agent = {
         enable = true;
-        # Hermes can't install a missing integration at runtime into the read-only store
-        package = inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.minimal.override {
-          extraDependencyGroups = [
+        # defaultDependencyGroups replaces the full package's groups, and Hermes can't install a missing one at runtime into the read-only store
+        package = pkgs.hermes-agent.override {
+          defaultDependencyGroups = [
             "telegram"
             "anthropic"
             "stt-whisper"
