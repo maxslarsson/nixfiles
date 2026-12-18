@@ -1,10 +1,6 @@
 {
   flake.modules.homeManager.base = {
-    programs.gh = {
-      enable = true;
-      # gh only adds its default aliases when config.yml is missing, and Home Manager writes one
-      settings.aliases.co = "pr checkout";
-    };
+    programs.gh.enable = true;
 
     programs.git = {
       enable = true;
