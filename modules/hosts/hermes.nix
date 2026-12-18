@@ -23,7 +23,6 @@ in
         nixos.base
         nixos.personal
         inputs.hermes-agent.nixosModules.default
-        # virtio drivers, serial console, OCI's NTP server, / and /boot by label, growing / with the volume
         (modulesPath + "/virtualisation/oci-common.nix")
       ];
 
@@ -34,7 +33,6 @@ in
       networking.hostName = "hermes";
       time.timeZone = "America/New_York";
 
-      # No display, so no fonts, icon or sound themes, desktop autostart, or MIME database
       fonts.fontconfig.enable = false;
       xdg.icons.enable = false;
       xdg.sounds.enable = false;
@@ -42,16 +40,17 @@ in
       xdg.mime.enable = false;
       home-manager.users.maxlarsson.xdg.mime.enable = false;
 
-      # Used for backwards compatibility, read the changelog before changing
+      documentation.info.enable = false;
+      documentation.doc.enable = false;
+
       system.stateVersion = "27.05";
 
-      # Set Git commit hash for nixos-version.
       system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
 
       # bootctl also installs the removable fallback EFI/BOOT/BOOTAA64.EFI, which OCI firmware boots
       boot.loader.systemd-boot.enable = true;
+      boot.loader.systemd-boot.configurationLimit = 4;
 
-      # oci-common.nix mounts /boot without options. Keep the ESP readable by root only
       fileSystems."/boot".options = [ "umask=0077" ];
 
       services.openssh = {
@@ -60,7 +59,6 @@ in
         settings.PermitRootLogin = "no";
         settings.AllowUsers = [ "maxlarsson" ];
       };
-      # sshd listens on every interface, but the firewall only lets SSH in over the tailnet
       networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts = [ 22 ];
 
       users.users.maxlarsson.openssh.authorizedKeys.keys = [
@@ -69,7 +67,6 @@ in
 
       services.hermes-agent = {
         enable = true;
-        # defaultDependencyGroups replaces the full package's groups, and Hermes can't install a missing one at runtime into the read-only store
         package = pkgs.hermes-agent.override {
           defaultDependencyGroups = [
             "telegram"
@@ -77,7 +74,6 @@ in
             "stt-whisper"
           ];
         };
-        # A runtime path, so bot tokens stay out of the world-readable store
         environmentFiles = [ "/var/lib/hermes/env" ];
         settings = {
           model = {
@@ -114,7 +110,6 @@ in
 
       users.users.maxlarsson.linger = true;
 
-      # Delete generations older than 30 days and dedupe the store, weekly
       nix.gc = {
         automatic = true;
         dates = "weekly";
@@ -122,7 +117,6 @@ in
       };
       nix.optimise.automatic = true;
 
-      # No swap partition. Compressed RAM swap keeps large builds from being OOM-killed
       zramSwap.enable = true;
     };
 }

@@ -26,6 +26,8 @@
     };
     hermes-agent = {
       url = "github:NousResearch/hermes-agent/v1.0.6";
+      # hermes-agent doesn't build on our nixpkgs yet. Its nix/pm-packages.nix patches patchelf for 0.19.2, and our nixpkgs ships 0.15.2
+      # inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
       inputs.flake-parts.follows = "flake-parts";
     };
