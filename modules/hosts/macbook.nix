@@ -29,6 +29,7 @@ in
   flake.darwinConfigurations.macbook = inputs.nix-darwin.lib.darwinSystem {
     modules = [
       darwinModules.base
+      darwinModules.linux-builder
       darwinModules.personal
       darwinModules.tailscale
       configuration

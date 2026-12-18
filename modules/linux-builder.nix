@@ -42,7 +42,7 @@ in
     ];
   };
 
-  flake.darwinModules.base =
+  flake.darwinModules.linux-builder =
     {
       config,
       lib,
