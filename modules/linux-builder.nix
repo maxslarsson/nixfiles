@@ -13,14 +13,27 @@
 
       builder = pkgs.darwin.linux-builder-vz.override {
         modules = [
-          {
-            networking.hostName = hostName;
-            virtualisation.cores = 8;
-            virtualisation.darwin-builder = {
-              memorySize = 20 * 1024;
-              diskSize = 64 * 1024;
-            };
-          }
+          (
+            { modulesPath, ... }:
+            {
+              networking.hostName = hostName;
+              virtualisation.cores = 8;
+              virtualisation.darwin-builder = {
+                memorySize = 20 * 1024;
+                diskSize = 64 * 1024;
+              };
+
+              # Leave out what a build machine never uses
+              imports = [ (modulesPath + "/profiles/minimal.nix") ];
+              documentation.man.enable = false;
+              fonts.fontconfig.enable = false;
+              networking.firewall.enable = false;
+              programs.nano.enable = false;
+              security.sudo.enable = false;
+              services.lvm.enable = false;
+              system.switch.enable = false;
+            }
+          )
         ];
       };
       guest = builder.nixosConfig.virtualisation;
