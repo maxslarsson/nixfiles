@@ -1,6 +1,6 @@
 { inputs, lib, ... }:
 {
-  flake.modules.darwin.base = {
+  flake.darwinModules.base = {
     imports = [ inputs.determinate.darwinModules.default ];
     determinateNix.enable = lib.mkDefault true;
     determinateNix.determinateNixd.builder.memoryBytes = 24 * 1024 * 1024 * 1024; # 24 GiB
@@ -8,7 +8,7 @@
     determinateNix.customSettings.use-case-hack = false;
   };
 
-  flake.modules.nixos.base = {
+  flake.nixosModules.base = {
     imports = [ inputs.determinate.nixosModules.default ];
     determinate.enable = lib.mkDefault false;
   };

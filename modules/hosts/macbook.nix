@@ -1,11 +1,7 @@
 { config, inputs, ... }:
-{
-  configurations.darwin.macbook.module = {
-    imports = with config.flake.modules.darwin; [
-      base
-      personal
-    ];
-
+let
+  inherit (config.flake) darwinModules;
+  configuration = {
     nixpkgs.config.allowUnfree = true;
     nixpkgs.hostPlatform = "aarch64-darwin";
 
@@ -17,12 +13,24 @@
 
     system.primaryUser = "maxlarsson";
 
-    home-manager.users.maxlarsson.imports = [ config.flake.modules.homeManager.ghostty ];
+    home-manager.users.maxlarsson.imports = [ config.flake.homeModules.ghostty ];
 
     home-manager.users.maxlarsson.programs.git.settings = {
       user.signingkey = "/Users/maxlarsson/.ssh/git_signing.pub";
       commit.gpgsign = true;
       tag.gpgsign = true;
     };
+
+    home-manager.users.maxlarsson.programs.fish.shellAbbrs.update =
+      "git -C ~/dev/nixfiles pull && nh darwin switch ~/dev/nixfiles#macbook --ask";
+  };
+in
+{
+  flake.darwinConfigurations.macbook = inputs.nix-darwin.lib.darwinSystem {
+    modules = [
+      darwinModules.base
+      darwinModules.personal
+      configuration
+    ];
   };
 }

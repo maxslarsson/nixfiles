@@ -1,12 +1,12 @@
 {
-  flake.modules.darwin.base.programs = {
+  flake.darwinModules.base.programs = {
     zsh.enable = true;
     fish.enable = true;
   };
 
-  flake.modules.nixos.base.programs.fish.enable = true;
+  flake.nixosModules.base.programs.fish.enable = true;
 
-  flake.modules.homeManager.base =
+  flake.homeModules.base =
     { lib, pkgs, ... }:
     {
       home.file.".hushlogin".text = "";

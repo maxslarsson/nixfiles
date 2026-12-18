@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.base = {
+  flake.homeModules.base = {
     programs.gh.enable = true;
 
     programs.git = {
