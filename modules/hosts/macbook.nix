@@ -4,6 +4,7 @@
     imports = with config.flake.modules.darwin; [
       base
       personal
+      tailscale
     ];
 
     nixpkgs.config.allowUnfree = true;

@@ -22,6 +22,7 @@ in
       imports = [
         nixos.base
         nixos.personal
+        nixos.tailscale
         inputs.hermes-agent.nixosModules.default
         (modulesPath + "/virtualisation/oci-common.nix")
       ];
