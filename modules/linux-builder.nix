@@ -24,7 +24,10 @@
               };
 
               # Leave out what a build machine never uses
-              imports = [ (modulesPath + "/profiles/minimal.nix") ];
+              imports = [
+                (modulesPath + "/profiles/minimal.nix")
+                (modulesPath + "/profiles/perlless.nix")
+              ];
               documentation.man.enable = false;
               fonts.fontconfig.enable = false;
               networking.firewall.enable = false;
