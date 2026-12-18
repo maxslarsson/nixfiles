@@ -122,12 +122,10 @@
               "x86_64-linux"
             ];
             # No kvm: nested virtualization needs an M3, and this Mac is an M2
-            supportedFeatures = [
-              "benchmark"
-              "big-parallel"
-              "devnet"
-              "uid-range"
-            ];
+            supportedFeatures = lib.remove "kvm" (
+              builder.nixosConfig.nix.settings.system-features
+              ++ builder.nixosConfig.nix.settings.extra-system-features
+            );
             # nixpkgs' nixos/modules/profiles/keys/ssh_host_ed25519_key.pub
             publicHostKey = "c3NoLWVkMjU1MTkgQUFBQUMzTnphQzFsWkRJMU5URTVBQUFBSUpCV2N4Yi9CbGFxdDFhdU90RStGOFFVV3JVb3RpQzVxQkorVXVFV2RWQ2Igcm9vdEBuaXhvcwo=";
           }
