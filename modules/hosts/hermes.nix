@@ -113,16 +113,6 @@ in
       };
       nix.optimise.automatic = true;
 
-      # Sunday 04:00 New York time follows that night's update-flake-lock.yml. Reboots only for kernel or initrd changes
-      system.autoUpgrade = {
-        enable = true;
-        flake = "github:maxslarsson/nixfiles#hermes";
-        dates = "Sun 04:00";
-        # --upgrade only runs nix-channel --update, and a flake build reads no channels
-        upgrade = false;
-        allowReboot = true;
-      };
-
       # No swap partition. Compressed RAM swap keeps large builds from being OOM-killed
       zramSwap.enable = true;
     };
