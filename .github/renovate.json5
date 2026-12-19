@@ -2,4 +2,14 @@
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   extends: ["config:recommended"],
   automerge: true,
+  customManagers: [
+    {
+      customType: "regex",
+      description: "Update the version on the line after a `# renovate:` comment in Nix files",
+      managerFilePatterns: ["**/*.nix"],
+      matchStrings: [
+        '# renovate: datasource=(?<datasource>[a-zA-Z0-9-._]+?) depName=(?<depName>[^\\s]+?)(?: packageName=(?<packageName>[^\\s]+?))?(?: versioning=(?<versioning>[^\\s]+?))?(?: extractVersion=(?<extractVersion>[^\\s]+?))?\\s+[\\w.-]+\\s*=\\s*"(?:[^"\\n]*/)?(?<currentValue>[^"/\\n]+)"',
+      ],
+    },
+  ],
 }

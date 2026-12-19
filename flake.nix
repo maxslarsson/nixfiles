@@ -25,6 +25,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     hermes-agent = {
+      # renovate: datasource=github-releases depName=NousResearch/hermes-agent
       url = "github:NousResearch/hermes-agent/v1.0.6";
       # hermes-agent doesn't build on our nixpkgs yet. Its nix/pm-packages.nix patches patchelf for 0.19.2, and our nixpkgs ships 0.15.2
       # inputs.nixpkgs.follows = "nixpkgs";
