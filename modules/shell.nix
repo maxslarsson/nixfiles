@@ -7,7 +7,7 @@
   flake.nixosModules.base.programs.fish.enable = true;
 
   flake.homeModules.base =
-    { lib, pkgs, ... }:
+    { pkgs, ... }:
     {
       home.file.".hushlogin".text = "";
 
@@ -39,34 +39,29 @@
           glog = "git log --oneline --decorate --graph";
         };
         functions.mdcd = "mkdir -p $argv; and cd $argv[-1]";
+        # Starship's empty right prompt costs a second process per prompt.
+        shellInitLast = "functions -e fish_right_prompt";
         plugins = with pkgs.fishPlugins; [
           # Gruvbox theme
           {
             name = "gruvbox";
             inherit (gruvbox) src;
           }
-          # Prompt
-          {
-            name = "tide";
-            inherit (tide) src;
-          }
         ];
       };
 
-      # `tide` is a fish function, so call it via fish. TERM=dumb silences its `clear`.
-      home.activation.configureTide = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-        run ${pkgs.fish}/bin/fish -c '
-          set -gx TERM dumb
-          tide configure --auto \
-            --style=Lean \
-            --prompt_colors="16 colors" \
-            --show_time=No \
-            --lean_prompt_height="Two lines" \
-            --prompt_connection=Disconnected \
-            --prompt_spacing=Compact \
-            --icons="Few icons" \
-            --transient=Yes
-        '
-      '';
+      programs.starship = {
+        enable = true;
+        enableTransience = true;
+        settings = {
+          add_newline = false;
+          format = "$hostname$directory$git_branch$git_state$cmd_duration$jobs$line_break$character";
+          git_branch = {
+            format = "[$branch]($style) ";
+            style = "bright-green";
+          };
+          hostname.format = "[$hostname]($style) ";
+        };
+      };
     };
 }
