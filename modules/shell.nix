@@ -55,12 +55,16 @@
         enableTransience = true;
         settings = {
           add_newline = false;
-          format = "$hostname$directory$git_branch$git_state$cmd_duration$jobs$line_break$character";
+          format = "$hostname$directory$git_branch$git_state$nix_shell$cmd_duration$jobs$line_break$character";
           git_branch = {
             format = "[$branch]($style) ";
             style = "bright-green";
           };
           hostname.format = "[$hostname]($style) ";
+          nix_shell = {
+            format = "[$symbol]($style) ";
+            symbol = "❄️";
+          };
         };
       };
     };
