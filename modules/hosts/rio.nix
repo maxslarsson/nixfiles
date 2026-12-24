@@ -84,7 +84,7 @@ let
 
       services.userborn.enable = true;
 
-      # Nobody sees the emergency console on a headless machine, so keep booting toward SSH
+      # The emergency shell needs a root password, which rio doesn't have, so keep booting toward SSH
       systemd.enableEmergencyMode = false;
 
       services.openssh = {
