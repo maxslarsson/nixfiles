@@ -1,20 +1,6 @@
 { config, inputs, ... }:
 let
   inherit (config.flake) homeModules;
-  configuration = {
-    home = {
-      username = "maxlarsson";
-      homeDirectory = "/Users/maxlarsson";
-    };
-
-    programs.git.settings = {
-      user.signingkey = "/Users/maxlarsson/.ssh/git_signing.pub";
-      commit.gpgsign = true;
-      tag.gpgsign = true;
-    };
-
-    programs.fish.shellAbbrs.update = "git -C ~/dev/nixfiles pull && nh home switch ~/dev/nixfiles#personal --ask";
-  };
 in
 {
   flake.homeModules.personal = {
@@ -71,7 +57,20 @@ in
     modules = [
       homeModules.personal
       homeModules.ghostty
-      configuration
+      {
+        home = {
+          username = "maxlarsson";
+          homeDirectory = "/Users/maxlarsson";
+        };
+
+        programs.git.settings = {
+          user.signingkey = "/Users/maxlarsson/.ssh/git_signing.pub";
+          commit.gpgsign = true;
+          tag.gpgsign = true;
+        };
+
+        programs.fish.shellAbbrs.update = "git -C ~/dev/nixfiles pull && nh home switch ~/dev/nixfiles#personal --ask";
+      }
     ];
   };
 }
