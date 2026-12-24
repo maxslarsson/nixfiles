@@ -2,12 +2,12 @@
 
 Nix config for my machines, all built from one flake.
 
-- `macbook` is my Mac, on nix-darwin.
+- `professor` is my Mac, on nix-darwin.
 - `hermes` is a NixOS VM on Oracle Cloud. It runs [Hermes Agent](https://github.com/NousResearch/hermes-agent) on Claude Opus with a GPT fallback, plus a Rex terminal server.
 - `rio` is a headless Lenovo ThinkCentre M80q Gen 3 on NixOS. It runs Claude Code, experiments, and x86_64 builds.
 - `personal` and `work` are standalone home-manager configs, for my Mac and a Linux machine at work.
 
-Every machine gets fish with a Starship prompt, Neovim, lazygit, Claude Code, and Codex, plus Ghostty where there's a screen. `macbook`, `hermes`, and `rio` share one tailnet. The Mac also gets Determinate Nix, Touch ID for sudo, and a pile of macOS defaults. It's all Gruvbox.
+Every machine gets fish with a Starship prompt, Neovim, lazygit, Claude Code, and Codex, plus Ghostty where there's a screen. `professor`, `hermes`, and `rio` share one tailnet. The Mac also gets Determinate Nix, Touch ID for sudo, and a pile of macOS defaults. It's all Gruvbox.
 
 The Mac runs nixpkgs' Linux builder VM as the remote builder `linux-builder-vz`. It boots on the first build or `sudo ssh linux-builder-vz`, powers off after 10 idle minutes, and then gives its store's disk space back to macOS. Every Linux build goes to it. Determinate's Native Linux Builder is off, so a Linux build fails when the VM can't run it instead of falling back to a 1-CPU builder.
 
@@ -18,7 +18,7 @@ The layout follows the [dendritic pattern](https://github.com/mightyiam/dendriti
 Clone to `~/dev/nixfiles`. Neovim reads its config from the checkout, so edits apply without a rebuild.
 
 ```sh
-sudo darwin-rebuild switch --flake ~/dev/nixfiles#macbook
+sudo darwin-rebuild switch --flake ~/dev/nixfiles#professor
 sudo nixos-rebuild switch --flake ~/dev/nixfiles#hermes
 sudo nixos-rebuild switch --flake ~/dev/nixfiles#rio
 home-manager switch --flake ~/dev/nixfiles#work

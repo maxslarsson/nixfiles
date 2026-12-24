@@ -5,6 +5,9 @@ let
     nixpkgs.config.allowUnfree = true;
     nixpkgs.hostPlatform = "aarch64-darwin";
 
+    networking.hostName = "professor";
+    networking.computerName = "Max’s MacBook Pro"; # Shown in AirDrop
+
     # Used for backwards compatibility, read the changelog before changing
     system.stateVersion = 6;
 
@@ -19,11 +22,11 @@ let
     };
 
     home-manager.users.maxlarsson.programs.fish.shellAbbrs.update =
-      "git -C ~/dev/nixfiles pull && nh darwin switch ~/dev/nixfiles#macbook --ask";
+      "git -C ~/dev/nixfiles pull && nh darwin switch ~/dev/nixfiles#professor --ask";
   };
 in
 {
-  flake.darwinConfigurations.macbook = inputs.nix-darwin.lib.darwinSystem {
+  flake.darwinConfigurations.professor = inputs.nix-darwin.lib.darwinSystem {
     modules = [
       darwinModules.base
       darwinModules.linux-builder
