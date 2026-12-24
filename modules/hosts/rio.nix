@@ -91,7 +91,6 @@ in
         # Intel microcode and the iGPU firmware
         hardware.enableRedistributableFirmware = true;
         hardware.graphics.enable = true;
-        # By default nixos-hardware also installs the driver for older Intel GPUs
         hardware.intelgpu.vaapiDriver = "intel-media-driver";
         services.fwupd.enable = true;
 
