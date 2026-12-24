@@ -61,8 +61,6 @@ let
         };
       };
 
-      # lanzaboote signs and installs systemd-boot itself
-      boot.loader.systemd-boot.enable = false;
       boot.lanzaboote = {
         enable = true;
         pkiBundle = "/var/lib/sbctl";
