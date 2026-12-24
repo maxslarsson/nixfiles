@@ -47,7 +47,6 @@ in
                     allowDiscards = true;
                     crypttabExtraOpts = [
                       "tpm2-device=auto"
-                      # Unlocking any disk changes PCR 15, so a swapped-in disk can't ask the TPM for the real key
                       "tpm2-measure-pcr=yes"
                     ];
                   };
