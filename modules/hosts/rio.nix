@@ -49,9 +49,25 @@ let
                 ];
               };
               content = {
-                type = "filesystem";
-                format = "ext4";
-                mountpoint = "/";
+                type = "btrfs";
+                subvolumes =
+                  let
+                    mountOptions = [
+                      "compress=zstd:1"
+                      "noatime"
+                    ];
+                  in
+                  {
+                    "/root" = {
+                      inherit mountOptions;
+                      mountpoint = "/";
+                    };
+                    # Separate, so snapshots of / don't keep deleted store paths on disk
+                    "/nix" = {
+                      inherit mountOptions;
+                      mountpoint = "/nix";
+                    };
+                  };
               };
             };
           };
@@ -93,7 +109,11 @@ let
     home-manager.users.maxlarsson.programs.fish.shellAbbrs.update =
       "git -C ~/dev/nixfiles pull && nh os switch ~/dev/nixfiles#rio --ask";
 
-    # Collect garbage only when a build leaves less than 50 GiB free, and stop at 200 GiB
+    # Btrfs only notices corrupted data when something reads it, so read everything monthly
+    services.btrfs.autoScrub.enable = true;
+
+    # Collect garbage only when a build leaves less than 50 GiB free. Nix aims for 200 GiB free,
+    # but it counts uncompressed sizes, so on Btrfs it stops earlier
     nix.settings.min-free = 50 * 1024 * 1024 * 1024;
     nix.settings.max-free = 200 * 1024 * 1024 * 1024;
     nix.optimise.automatic = true;
