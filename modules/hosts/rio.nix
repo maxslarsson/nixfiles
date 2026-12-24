@@ -6,6 +6,7 @@ let
     {
       imports = [
         inputs.disko.nixosModules.disko
+        inputs.lanzaboote.nixosModules.lanzaboote
         "${inputs.nixos-hardware}/common/cpu/intel/alder-lake"
       ];
 
@@ -56,9 +57,16 @@ let
         };
       };
 
-      boot.loader.systemd-boot.enable = true;
-      boot.loader.systemd-boot.configurationLimit = 10;
-      boot.loader.efi.canTouchEfiVariables = true;
+      # lanzaboote signs and installs systemd-boot itself
+      boot.loader.systemd-boot.enable = false;
+      boot.lanzaboote = {
+        enable = true;
+        pkiBundle = "/var/lib/sbctl";
+        configurationLimit = 10;
+        autoGenerateKeys.enable = true;
+        autoEnrollKeys.enable = true;
+        settings.editor = false;
+      };
 
       # NixOS VM tests need KVM
       boot.kernelModules = [ "kvm-intel" ];
