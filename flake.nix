@@ -32,6 +32,12 @@
       url = "github:nix-community/disko/latest";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    lanzaboote = {
+      url = "github:nix-community/lanzaboote/v1.2.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+      # Only lanzaboote's own development uses it
+      inputs.pre-commit.follows = "";
+    };
     hermes-agent = {
       url = "github:NousResearch/hermes-agent/v1.0.6";
       # hermes-agent doesn't build on our nixpkgs yet. Its nix/pm-packages.nix patches patchelf for 0.19.2, and our nixpkgs ships 0.15.2
