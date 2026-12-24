@@ -70,9 +70,6 @@ let
         settings.editor = false;
       };
 
-      # NixOS VM tests need KVM
-      boot.kernelModules = [ "kvm-intel" ];
-
       # Intel microcode and the iGPU firmware
       hardware.enableRedistributableFirmware = true;
       hardware.graphics.enable = true;
