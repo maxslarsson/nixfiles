@@ -44,7 +44,11 @@ let
                 settings = {
                   allowDiscards = true;
                   # Falls back to the passphrase until systemd-cryptenroll adds the TPM, see the README
-                  crypttabExtraOpts = [ "tpm2-device=auto" ];
+                  crypttabExtraOpts = [
+                    "tpm2-device=auto"
+                    # Unlocking any disk changes PCR 15, so a swapped-in disk can't ask the TPM for the real key
+                    "tpm2-measure-pcr=yes"
+                  ];
                 };
                 content = {
                   type = "filesystem";

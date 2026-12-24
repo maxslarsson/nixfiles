@@ -76,16 +76,16 @@ bootctl status
 Only then enroll the TPM, because enrolling the keys changes the Secure Boot state that the TPM checks. Then join the tailnet. The tailnet policy must define `tag:server` before `tailscale up` can use it.
 
 ```sh
-sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/disk-main-luks
+sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7+15:sha256=0000000000000000000000000000000000000000000000000000000000000000 /dev/disk/by-partlabel/disk-main-luks
 sudo tailscale up --advertise-tags=tag:server
 ```
 
-From then on, the TPM unlocks the disk at boot, but only while Secure Boot is on with these keys. If someone turns Secure Boot off or boots another OS, the disk stays locked without the passphrase. A normal boot still asks for your login. This stops someone who steals rio and tries another OS, but not a skilled attacker with time and the hardware. There is no firmware password, so anyone can wipe rio by turning Secure Boot off in the firmware setup and booting an installer.
+From then on, the TPM unlocks the disk at boot, but only while Secure Boot is on with these keys. If someone turns Secure Boot off or boots another OS, the disk stays locked without the passphrase. The zeros are the value of PCR 15 before any disk is unlocked. They stop someone from booting rio with a disk of their own and then asking the TPM for the key to yours. A normal boot still asks for your login. This stops someone who steals rio and tries another OS, but not a skilled attacker with time and the hardware. There is no firmware password, so anyone can wipe rio by turning Secure Boot off in the firmware setup and booting an installer.
 
 A BIOS update or a Secure Boot database update can bring the passphrase prompt back. If it does, type the passphrase, check `bootctl status`, and enroll the TPM again.
 
 ```sh
-sudo systemd-cryptenroll --wipe-slot=tpm2 --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/disk-main-luks
+sudo systemd-cryptenroll --wipe-slot=tpm2 --tpm2-device=auto --tpm2-pcrs=7+15:sha256=0000000000000000000000000000000000000000000000000000000000000000 /dev/disk/by-partlabel/disk-main-luks
 ```
 
 The keys of tagged nodes don't expire, so the key expiry step for hermes doesn't apply.
