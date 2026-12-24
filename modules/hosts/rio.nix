@@ -7,7 +7,7 @@ let
       imports = [
         inputs.disko.nixosModules.disko
         inputs.lanzaboote.nixosModules.lanzaboote
-        "${inputs.nixos-hardware}/common/cpu/intel/alder-lake"
+        inputs.nixos-hardware.nixosModules.common-cpu-intel
       ];
 
       nixpkgs.hostPlatform = "x86_64-linux";
@@ -78,6 +78,8 @@ let
       # Intel microcode and the iGPU firmware
       hardware.enableRedistributableFirmware = true;
       hardware.graphics.enable = true;
+      # By default nixos-hardware also installs the driver for older Intel GPUs
+      hardware.intelgpu.vaapiDriver = "intel-media-driver";
       services.fwupd.enable = true;
 
       services.userborn.enable = true;
