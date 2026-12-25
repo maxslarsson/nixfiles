@@ -41,8 +41,6 @@ let
 
       system.stateVersion = "27.05";
 
-      system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
-
       # bootctl also installs the removable fallback EFI/BOOT/BOOTAA64.EFI, which OCI firmware boots
       boot.loader.systemd-boot.enable = true;
       boot.loader.systemd-boot.configurationLimit = 4;

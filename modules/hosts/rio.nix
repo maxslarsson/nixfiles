@@ -22,8 +22,6 @@ in
 
           system.stateVersion = "27.05";
 
-          system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
-
           disko.devices.disk.main = {
             type = "disk";
             device = "/dev/nvme0n1";

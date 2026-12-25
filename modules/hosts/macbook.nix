@@ -8,9 +8,6 @@ let
     # Used for backwards compatibility, read the changelog before changing
     system.stateVersion = 6;
 
-    # Set Git commit hash for darwin-version.
-    system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
-
     system.primaryUser = "maxlarsson";
 
     home-manager.users.maxlarsson.imports = [ config.flake.homeModules.ghostty ];
