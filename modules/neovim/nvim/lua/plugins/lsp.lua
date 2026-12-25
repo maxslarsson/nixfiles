@@ -91,7 +91,7 @@ local servers = {
         },
         options = {
           nix_darwin = {
-            expr = nixfiles .. '.darwinConfigurations.macbook.options',
+            expr = nixfiles .. '.darwinConfigurations.professor.options',
           },
           home_manager = {
             expr = nixfiles .. '.homeConfigurations.personal.options',
