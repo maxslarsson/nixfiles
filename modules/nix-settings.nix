@@ -33,7 +33,6 @@ in
 
     determinateNix = {
       enable = true;
-      determinateNixd.builder.memoryBytes = 24 * 1024 * 1024 * 1024; # 24 GiB
       customSettings = binaryCaches // {
         # Requires a case-sensitive store, see the README
         use-case-hack = false;
