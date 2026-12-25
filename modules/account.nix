@@ -1,7 +1,4 @@
-{ config, inputs, ... }:
-let
-  inherit (config.flake) homeModules;
-in
+{ config, ... }:
 {
   flake.homeModules.maxlarsson = {
     imports = [ config.flake.homeModules.cli ];
@@ -56,29 +53,4 @@ in
       nixpkgs.config.allowUnfree = true;
       home-manager.users.maxlarsson = config.flake.homeModules.maxlarsson;
     };
-
-  flake.homeConfigurations.personal = inputs.home-manager.lib.homeManagerConfiguration {
-    pkgs = import inputs.nixpkgs {
-      system = "aarch64-darwin";
-      config.allowUnfree = true;
-    };
-    modules = [
-      homeModules.maxlarsson
-      homeModules.ghostty
-      {
-        home = {
-          username = "maxlarsson";
-          homeDirectory = "/Users/maxlarsson";
-        };
-
-        programs.git.settings = {
-          user.signingkey = "/Users/maxlarsson/.ssh/git_signing.pub";
-          commit.gpgsign = true;
-          tag.gpgsign = true;
-        };
-
-        programs.fish.shellAbbrs.update = "git -C ~/dev/nixfiles pull && nh home switch ~/dev/nixfiles#personal --ask";
-      }
-    ];
-  };
 }
