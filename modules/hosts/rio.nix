@@ -81,11 +81,7 @@ in
           # The emergency shell needs a root password, which rio doesn't have, so keep booting toward SSH
           systemd.enableEmergencyMode = false;
 
-          services.openssh = {
-            enable = true;
-            settings.PermitRootLogin = "no";
-            settings.AllowUsers = [ "maxlarsson" ];
-          };
+          services.openssh.enable = true;
 
           home-manager.users.maxlarsson.programs.fish.shellAbbrs.update =
             "git -C ~/dev/nixfiles pull && nh os switch ~/dev/nixfiles#rio --ask";

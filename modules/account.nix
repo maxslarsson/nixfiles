@@ -45,8 +45,10 @@
         ];
       };
 
-      # changeme is public, so SSH must never accept a password
       services.openssh.settings = {
+        PermitRootLogin = "no";
+        AllowUsers = [ "maxlarsson" ];
+        # changeme is public, so SSH must never accept a password
         PasswordAuthentication = false;
         KbdInteractiveAuthentication = false;
       };

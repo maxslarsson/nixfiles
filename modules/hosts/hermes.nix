@@ -49,11 +49,7 @@ in
 
           fileSystems."/boot".options = [ "umask=0077" ];
 
-          services.openssh = {
-            enable = true;
-            settings.PermitRootLogin = "no";
-            settings.AllowUsers = [ "maxlarsson" ];
-          };
+          services.openssh.enable = true;
 
           services.hermes-agent = {
             enable = true;
