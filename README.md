@@ -5,13 +5,13 @@ Nix config for my machines, all built from one flake.
 - `professor` is my Mac, on nix-darwin.
 - `hermes` is a NixOS VM on Oracle Cloud. It runs [Hermes Agent](https://github.com/NousResearch/hermes-agent) on Claude Opus with a GPT fallback, plus a Rex terminal server.
 - `rio` is a headless Lenovo ThinkCentre M80q Gen 3 on NixOS. It runs Claude Code, experiments, and x86_64 builds.
-- `personal` and `work` are standalone home-manager configs, for my Mac and a Linux machine at work.
+- `work` is a standalone home-manager config for a Linux machine at work.
 
 Every machine gets fish with a Starship prompt, Neovim, lazygit, Claude Code, and Codex, plus Ghostty where there's a screen. `professor`, `hermes`, and `rio` share one tailnet. The Mac also gets Determinate Nix, Touch ID for sudo, and a pile of macOS defaults. It's all Gruvbox.
 
 The Mac runs nixpkgs' Linux builder VM as the remote builder `linux-builder-vz`. It boots on the first build or `sudo ssh linux-builder-vz`, powers off after 10 idle minutes, and then gives its store's disk space back to macOS. Every Linux build goes to it. Determinate's Native Linux Builder is off, so a Linux build fails when the VM can't run it instead of falling back to a 1-CPU builder.
 
-The layout follows the [dendritic pattern](https://github.com/mightyiam/dendritic). Every `.nix` file in `modules/` is a flake-parts module. Most configure one feature, like `git.nix` or `macos.nix`, for every machine that uses it. `modules/hosts/` has one file for each machine and standalone home, named after its configuration.
+The layout follows the [dendritic pattern](https://github.com/mightyiam/dendritic). Every `.nix` file in `modules/` is a flake-parts module. Most configure one feature, like `git.nix` or `macos.nix`, for every machine that uses it. `modules/hosts/` has one file for each machine, named after its configuration.
 
 Files in `modules/` add their settings to the shared modules below. A machine or home imports each module whose rule it meets.
 
@@ -23,7 +23,7 @@ Files in `modules/` add their settings to the shared modules below. A machine or
 | `nixosModules.tailscale`, `darwinModules.tailscale`       | The machine is on my tailnet. On a Mac, it needs `maxlarsson`.        | Tailnet-only SSH on NixOS, and a warning when Tailscale is disconnected                 |
 | `darwinModules.linux-builder`                             | The Mac runs its Linux builds in a local VM. It needs `nix-settings`. | The VM and the build machine entry                                                      |
 | `homeModules.cli`                                         | I work in the home. `homeModules.maxlarsson` already imports it.      | Fish, Neovim, Git, and command-line tools, with no Git identity                         |
-| `homeModules.maxlarsson`                                  | The home is mine and not work's.                                      | `cli` and my Git identity                                                               |
+| `homeModules.maxlarsson`                                  | Never directly. The system `maxlarsson` modules import it.            | `cli` and my Git identity                                                               |
 | `homeModules.ghostty`                                     | The home is on a machine with a screen.                               | Ghostty and its font                                                                    |
 
 The Linux builder's guest imports none of them. It only accepts builds over SSH as `builder`, and the Mac already has the caches.
