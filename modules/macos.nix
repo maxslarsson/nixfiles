@@ -1,12 +1,12 @@
 {
   flake.darwinModules.macos =
-    { config, ... }:
+    { config, lib, ... }:
     {
       # Enable Touch ID authentication for sudo
-      security.pam.services.sudo_local.touchIdAuth = true;
+      security.pam.services.sudo_local.touchIdAuth = lib.mkDefault true;
 
       system.defaults = {
-        NSGlobalDomain = {
+        NSGlobalDomain = lib.mkDefault {
           InitialKeyRepeat = 10;
           KeyRepeat = 2;
           ApplePressAndHoldEnabled = false;
@@ -21,20 +21,20 @@
           PMPrintingExpandedStateForPrint = true;
           PMPrintingExpandedStateForPrint2 = true;
         };
-        controlcenter = {
+        controlcenter = lib.mkDefault {
           BatteryShowPercentage = true;
         };
-        menuExtraClock = {
+        menuExtraClock = lib.mkDefault {
           ShowSeconds = true;
         };
-        screencapture = {
+        screencapture = lib.mkDefault {
           disable-shadow = true;
           location = "${config.users.users.${config.system.primaryUser}.home}/Desktop/Screenshots";
         };
-        trackpad = {
+        trackpad = lib.mkDefault {
           Clicking = true;
         };
-        finder = {
+        finder = lib.mkDefault {
           AppleShowAllExtensions = true;
           FXDefaultSearchScope = "SCcf"; # Default to current folder
           FXEnableExtensionChangeWarning = false;
@@ -54,7 +54,7 @@
           askForPassword = true;
           askForPasswordDelay = 0; # 0 seconds = immediately
         };
-        dock = {
+        dock = lib.mkDefault {
           appswitcher-all-displays = true;
           orientation = "right";
           tilesize = 16;

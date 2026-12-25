@@ -1,10 +1,15 @@
-{ config, inputs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  ...
+}:
 {
   flake.homeModules.maxlarsson = {
     imports = [ config.flake.homeModules.cli ];
 
     # Read the Home Manager release notes before changing
-    home.stateVersion = "25.05";
+    home.stateVersion = lib.mkDefault "25.05";
 
     programs.git.settings.user = {
       name = "Max Larsson";
@@ -15,7 +20,7 @@
   flake.darwinModules.maxlarsson = {
     imports = [ inputs.home-manager.darwinModules.home-manager ];
 
-    system.primaryUser = "maxlarsson";
+    system.primaryUser = lib.mkDefault "maxlarsson";
 
     users.users.maxlarsson = {
       name = "maxlarsson";
@@ -39,7 +44,7 @@
         isNormalUser = true;
         extraGroups = [ "wheel" ];
         shell = pkgs.fish;
-        initialPassword = "changeme";
+        initialPassword = lib.mkDefault "changeme";
         openssh.authorizedKeys.keys = [
           "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMNKdFNPD9RV6/ja025GL6/rGQn3elCYnKHh1/HEUnDk professor"
         ];

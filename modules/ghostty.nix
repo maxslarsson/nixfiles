@@ -13,7 +13,7 @@
         settings = {
           theme = "Gruvbox Dark";
           font-family = "JetBrainsMono Nerd Font Mono";
-          font-size = 12;
+          font-size = lib.mkDefault 12;
           keybind = [
             "super+h=goto_split:left"
             "super+j=goto_split:bottom"

@@ -30,6 +30,8 @@ The Linux builder's guest imports none of them. It only accepts builds over SSH 
 
 A setting for one machine goes in that machine's file. Any other setting goes in the module whose subject it matches. Add a module only when a setting matches none of them and a machine could do without it.
 
+In a shared module, use `lib.mkDefault` for a single value that one machine may want to change. Don't use it for lists, because a machine that adds an entry would lose the others, or for SSH rules.
+
 ## Setup
 
 Clone to `~/dev/nixfiles`. Neovim reads its config from the checkout, so edits apply without a rebuild.
