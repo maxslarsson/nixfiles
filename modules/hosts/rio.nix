@@ -97,12 +97,12 @@ in
           home-manager.users.maxlarsson.programs.fish.shellAbbrs.update =
             "git -C ~/dev/nixfiles pull && nh os switch ~/dev/nixfiles#rio --ask";
 
+          zramSwap.enable = true;
+
           # Collect garbage only when a build leaves less than 50 GiB free, and stop at 200 GiB
           nix.settings.min-free = 50 * 1024 * 1024 * 1024;
           nix.settings.max-free = 200 * 1024 * 1024 * 1024;
           nix.optimise.automatic = true;
-
-          zramSwap.enable = true;
         }
       )
     ];
