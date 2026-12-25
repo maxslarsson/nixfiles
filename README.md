@@ -13,6 +13,23 @@ The Mac runs nixpkgs' Linux builder VM as the remote builder `linux-builder-vz`.
 
 The layout follows the [dendritic pattern](https://github.com/mightyiam/dendritic). Every `.nix` file in `modules/` is a flake-parts module. Most configure one feature, like `git.nix` or `macos.nix`, for every machine that uses it. `modules/hosts/` and `modules/users/` define the machines.
 
+Files in `modules/` add their settings to the shared modules below. A machine or home imports each module whose rule it meets.
+
+| Module                                                    | Import it when                                                        | What it sets up                                                                         |
+| --------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `nixosModules.maxlarsson`, `darwinModules.maxlarsson`     | I log in to the machine.                                              | My account, its shell, and `homeModules.maxlarsson` through Home Manager                |
+| `nixosModules.nix-settings`, `darwinModules.nix-settings` | I run Nix on the machine.                                             | Binary caches, Nix features, the configuration revision, and Determinate Nix on the Mac |
+| `darwinModules.macos`                                     | The Mac should behave the way I like. It needs `maxlarsson`.          | Touch ID for sudo, the Dock, Finder, keyboard, and other macOS defaults                 |
+| `nixosModules.tailscale`, `darwinModules.tailscale`       | The machine is on my tailnet. On a Mac, it needs `maxlarsson`.        | Tailnet-only SSH on NixOS, and a warning when Tailscale is disconnected                 |
+| `darwinModules.linux-builder`                             | The Mac runs its Linux builds in a local VM. It needs `nix-settings`. | The VM and the build machine entry                                                      |
+| `homeModules.cli`                                         | I work in the home. `homeModules.maxlarsson` already imports it.      | Fish, Neovim, Git, and command-line tools, with no Git identity                         |
+| `homeModules.maxlarsson`                                  | The home is mine and not work's.                                      | `cli` and my Git identity                                                               |
+| `homeModules.ghostty`                                     | The home is on a machine with a screen.                               | Ghostty and its font                                                                    |
+
+The Linux builder's guest imports none of them. It only accepts builds over SSH as `builder`, and the Mac already has the caches.
+
+A setting for one machine goes in that machine's file. Any other setting goes in the module whose subject it matches. Add a module only when a setting matches none of them and a machine could do without it.
+
 ## Setup
 
 Clone to `~/dev/nixfiles`. Neovim reads its config from the checkout, so edits apply without a rebuild.
