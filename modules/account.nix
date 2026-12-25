@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, inputs, ... }:
 {
   flake.homeModules.maxlarsson = {
     imports = [ config.flake.homeModules.cli ];
@@ -13,6 +13,8 @@
   };
 
   flake.darwinModules.maxlarsson = {
+    imports = [ inputs.home-manager.darwinModules.home-manager ];
+
     system.primaryUser = "maxlarsson";
 
     users.users.maxlarsson = {
@@ -21,12 +23,18 @@
     };
 
     nixpkgs.config.allowUnfree = true;
-    home-manager.users.maxlarsson = config.flake.homeModules.maxlarsson;
+    home-manager = {
+      useGlobalPkgs = true;
+      useUserPackages = true;
+      users.maxlarsson = config.flake.homeModules.maxlarsson;
+    };
   };
 
   flake.nixosModules.maxlarsson =
     { pkgs, ... }:
     {
+      imports = [ inputs.home-manager.nixosModules.home-manager ];
+
       users.users.maxlarsson = {
         isNormalUser = true;
         extraGroups = [ "wheel" ];
@@ -51,6 +59,10 @@
       '';
 
       nixpkgs.config.allowUnfree = true;
-      home-manager.users.maxlarsson = config.flake.homeModules.maxlarsson;
+      home-manager = {
+        useGlobalPkgs = true;
+        useUserPackages = true;
+        users.maxlarsson = config.flake.homeModules.maxlarsson;
+      };
     };
 }
