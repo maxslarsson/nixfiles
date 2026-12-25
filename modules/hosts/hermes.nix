@@ -7,8 +7,8 @@ in
     modules = [
       inputs.hermes-agent.nixosModules.default
       "${inputs.nixpkgs}/nixos/modules/virtualisation/oci-common.nix"
-      nixosModules.base
-      nixosModules.personal
+      nixosModules.maxlarsson
+      nixosModules.nix-settings
       nixosModules.tailscale
       (
         {

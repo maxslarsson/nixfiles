@@ -3,8 +3,8 @@ let
   inherit (config.flake) homeModules;
 in
 {
-  flake.homeModules.personal = {
-    imports = [ config.flake.homeModules.base ];
+  flake.homeModules.maxlarsson = {
+    imports = [ config.flake.homeModules.cli ];
 
     # Read the Home Manager release notes before changing
     home.stateVersion = "25.05";
@@ -15,15 +15,15 @@ in
     };
   };
 
-  flake.darwinModules.personal = {
+  flake.darwinModules.maxlarsson = {
     users.users.maxlarsson = {
       name = "maxlarsson";
       home = "/Users/maxlarsson";
     };
-    home-manager.users.maxlarsson = config.flake.homeModules.personal;
+    home-manager.users.maxlarsson = config.flake.homeModules.maxlarsson;
   };
 
-  flake.nixosModules.personal =
+  flake.nixosModules.maxlarsson =
     { pkgs, ... }:
     {
       users.users.maxlarsson = {
@@ -49,7 +49,7 @@ in
         fi
       '';
 
-      home-manager.users.maxlarsson = config.flake.homeModules.personal;
+      home-manager.users.maxlarsson = config.flake.homeModules.maxlarsson;
     };
 
   flake.homeConfigurations.personal = inputs.home-manager.lib.homeManagerConfiguration {
@@ -58,7 +58,7 @@ in
       config.allowUnfree = true;
     };
     modules = [
-      homeModules.personal
+      homeModules.maxlarsson
       homeModules.ghostty
       {
         home = {

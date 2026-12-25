@@ -4,6 +4,6 @@ let
   module.system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
 in
 {
-  flake.nixosModules.base = module;
-  flake.darwinModules.base = module;
+  flake.nixosModules.nix-settings = module;
+  flake.darwinModules.nix-settings = module;
 }

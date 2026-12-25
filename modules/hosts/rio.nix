@@ -8,8 +8,8 @@ in
       inputs.disko.nixosModules.disko
       inputs.lanzaboote.nixosModules.lanzaboote
       inputs.nixos-hardware.nixosModules.common-cpu-intel
-      nixosModules.base
-      nixosModules.personal
+      nixosModules.maxlarsson
+      nixosModules.nix-settings
       nixosModules.tailscale
       (
         { pkgs, ... }:

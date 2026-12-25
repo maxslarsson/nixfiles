@@ -1,5 +1,5 @@
 {
-  flake.homeModules.base =
+  flake.homeModules.cli =
     { pkgs, ... }:
     {
       home.packages = with pkgs; [

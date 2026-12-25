@@ -5,9 +5,10 @@ in
 {
   flake.darwinConfigurations.professor = inputs.nix-darwin.lib.darwinSystem {
     modules = [
-      darwinModules.base
       darwinModules.linux-builder
-      darwinModules.personal
+      darwinModules.macos
+      darwinModules.maxlarsson
+      darwinModules.nix-settings
       darwinModules.tailscale
       {
         nixpkgs.config.allowUnfree = true;

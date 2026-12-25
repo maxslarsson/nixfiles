@@ -9,7 +9,7 @@ in
       config.allowUnfree = true;
     };
     modules = [
-      homeModules.base
+      homeModules.cli
       homeModules.ghostty
       {
         home = {

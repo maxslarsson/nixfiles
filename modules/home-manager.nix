@@ -1,6 +1,6 @@
 { inputs, ... }:
 {
-  flake.darwinModules.base = {
+  flake.darwinModules.maxlarsson = {
     imports = [ inputs.home-manager.darwinModules.home-manager ];
 
     home-manager = {
@@ -9,7 +9,7 @@
     };
   };
 
-  flake.nixosModules.base = {
+  flake.nixosModules.maxlarsson = {
     imports = [ inputs.home-manager.nixosModules.home-manager ];
 
     home-manager = {
@@ -18,7 +18,7 @@
     };
   };
 
-  flake.homeModules.base = {
+  flake.homeModules.cli = {
     news.display = "silent";
     xdg.enable = true;
 

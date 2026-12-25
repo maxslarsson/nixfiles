@@ -12,9 +12,9 @@ let
 in
 {
   # Determinate's NixOS module also reads nix.settings
-  flake.nixosModules.base.nix.settings = settings;
+  flake.nixosModules.nix-settings.nix.settings = settings;
 
-  flake.darwinModules.base =
+  flake.darwinModules.nix-settings =
     { config, lib, ... }:
     lib.mkMerge [
       (lib.mkIf config.determinateNix.enable { determinateNix.customSettings = settings; })
