@@ -69,11 +69,11 @@ vim.api.nvim_create_autocmd('LspAttach', {
   group = vim.api.nvim_create_augroup('telescope-lsp-attach', { clear = true }),
   callback = function(event)
     local buf = event.buf
-    vim.keymap.set('n', 'grr', builtin.lsp_references, { buffer = buf, desc = 'LSP: [G]oto [R]eferences' })
-    vim.keymap.set('n', 'gri', builtin.lsp_implementations, { buffer = buf, desc = 'LSP: [G]oto [I]mplementation' })
-    vim.keymap.set('n', 'grd', builtin.lsp_definitions, { buffer = buf, desc = 'LSP: [G]oto [D]efinition' })
-    vim.keymap.set('n', 'grt', builtin.lsp_type_definitions, { buffer = buf, desc = 'LSP: [G]oto [T]ype Definition' })
-    vim.keymap.set('n', 'gO', builtin.lsp_document_symbols, { buffer = buf, desc = 'LSP: Open Document Symbols' })
-    vim.keymap.set('n', 'gW', builtin.lsp_dynamic_workspace_symbols, { buffer = buf, desc = 'LSP: Open Workspace Symbols' })
+    vim.keymap.set('n', 'grr', builtin.lsp_references, { buf = buf, desc = 'LSP: [G]oto [R]eferences' })
+    vim.keymap.set('n', 'gri', builtin.lsp_implementations, { buf = buf, desc = 'LSP: [G]oto [I]mplementation' })
+    vim.keymap.set('n', 'grd', builtin.lsp_definitions, { buf = buf, desc = 'LSP: [G]oto [D]efinition' })
+    vim.keymap.set('n', 'grt', builtin.lsp_type_definitions, { buf = buf, desc = 'LSP: [G]oto [T]ype Definition' })
+    vim.keymap.set('n', 'gO', builtin.lsp_document_symbols, { buf = buf, desc = 'LSP: Open Document Symbols' })
+    vim.keymap.set('n', 'gW', builtin.lsp_dynamic_workspace_symbols, { buf = buf, desc = 'LSP: Open Workspace Symbols' })
   end,
 })
