@@ -8,14 +8,13 @@ in
       inputs.disko.nixosModules.disko
       inputs.lanzaboote.nixosModules.lanzaboote
       inputs.nixos-hardware.nixosModules.common-cpu-intel
-      nixosModules.base
-      nixosModules.personal
+      nixosModules.maxlarsson
+      nixosModules.nix-settings
       nixosModules.tailscale
       (
         { pkgs, ... }:
         {
           nixpkgs.hostPlatform = "x86_64-linux";
-          nixpkgs.config.allowUnfree = true;
 
           networking.hostName = "rio";
           time.timeZone = "America/New_York";
@@ -82,11 +81,7 @@ in
           # The emergency shell needs a root password, which rio doesn't have, so keep booting toward SSH
           systemd.enableEmergencyMode = false;
 
-          services.openssh = {
-            enable = true;
-            settings.PermitRootLogin = "no";
-            settings.AllowUsers = [ "maxlarsson" ];
-          };
+          services.openssh.enable = true;
 
           home-manager.users.maxlarsson.programs.fish.shellAbbrs.update =
             "git -C ~/dev/nixfiles pull && nh os switch ~/dev/nixfiles#rio --ask";

@@ -9,7 +9,7 @@ in
       config.allowUnfree = true;
     };
     modules = [
-      homeModules.base
+      homeModules.cli
       homeModules.ghostty
       {
         home = {
@@ -26,6 +26,10 @@ in
           # Bedrock requires this for auto permission mode to be available
           sessionVariables.CLAUDE_CODE_ENABLE_AUTO_MODE = 1;
         };
+
+        # Let Home Manager install and manage itself.
+        programs.home-manager.enable = true;
+        news.display = "silent";
 
         # user.signingkey is set outside this flake
         programs.git.settings = {

@@ -7,8 +7,8 @@ in
     modules = [
       inputs.hermes-agent.nixosModules.default
       "${inputs.nixpkgs}/nixos/modules/virtualisation/oci-common.nix"
-      nixosModules.base
-      nixosModules.personal
+      nixosModules.maxlarsson
+      nixosModules.nix-settings
       nixosModules.tailscale
       (
         {
@@ -26,7 +26,6 @@ in
         in
         {
           nixpkgs.hostPlatform = "aarch64-linux";
-          nixpkgs.config.allowUnfree = true;
           nixpkgs.overlays = [ inputs.hermes-agent.overlays.default ];
 
           networking.hostName = "hermes";
@@ -50,11 +49,7 @@ in
 
           fileSystems."/boot".options = [ "umask=0077" ];
 
-          services.openssh = {
-            enable = true;
-            settings.PermitRootLogin = "no";
-            settings.AllowUsers = [ "maxlarsson" ];
-          };
+          services.openssh.enable = true;
 
           services.hermes-agent = {
             enable = true;

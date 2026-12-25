@@ -1,10 +1,7 @@
 { config, inputs, ... }:
-let
-  inherit (config.flake) homeModules;
-in
 {
-  flake.homeModules.personal = {
-    imports = [ config.flake.homeModules.base ];
+  flake.homeModules.maxlarsson = {
+    imports = [ config.flake.homeModules.cli ];
 
     # Read the Home Manager release notes before changing
     home.stateVersion = "25.05";
@@ -15,17 +12,29 @@ in
     };
   };
 
-  flake.darwinModules.personal = {
+  flake.darwinModules.maxlarsson = {
+    imports = [ inputs.home-manager.darwinModules.home-manager ];
+
+    system.primaryUser = "maxlarsson";
+
     users.users.maxlarsson = {
       name = "maxlarsson";
       home = "/Users/maxlarsson";
     };
-    home-manager.users.maxlarsson = config.flake.homeModules.personal;
+
+    nixpkgs.config.allowUnfree = true;
+    home-manager = {
+      useGlobalPkgs = true;
+      useUserPackages = true;
+      users.maxlarsson = config.flake.homeModules.maxlarsson;
+    };
   };
 
-  flake.nixosModules.personal =
+  flake.nixosModules.maxlarsson =
     { pkgs, ... }:
     {
+      imports = [ inputs.home-manager.nixosModules.home-manager ];
+
       users.users.maxlarsson = {
         isNormalUser = true;
         extraGroups = [ "wheel" ];
@@ -36,8 +45,10 @@ in
         ];
       };
 
-      # changeme is public, so SSH must never accept a password
       services.openssh.settings = {
+        PermitRootLogin = "no";
+        AllowUsers = [ "maxlarsson" ];
+        # changeme is public, so SSH must never accept a password
         PasswordAuthentication = false;
         KbdInteractiveAuthentication = false;
       };
@@ -49,31 +60,11 @@ in
         fi
       '';
 
-      home-manager.users.maxlarsson = config.flake.homeModules.personal;
+      nixpkgs.config.allowUnfree = true;
+      home-manager = {
+        useGlobalPkgs = true;
+        useUserPackages = true;
+        users.maxlarsson = config.flake.homeModules.maxlarsson;
+      };
     };
-
-  flake.homeConfigurations.personal = inputs.home-manager.lib.homeManagerConfiguration {
-    pkgs = import inputs.nixpkgs {
-      system = "aarch64-darwin";
-      config.allowUnfree = true;
-    };
-    modules = [
-      homeModules.personal
-      homeModules.ghostty
-      {
-        home = {
-          username = "maxlarsson";
-          homeDirectory = "/Users/maxlarsson";
-        };
-
-        programs.git.settings = {
-          user.signingkey = "/Users/maxlarsson/.ssh/git_signing.pub";
-          commit.gpgsign = true;
-          tag.gpgsign = true;
-        };
-
-        programs.fish.shellAbbrs.update = "git -C ~/dev/nixfiles pull && nh home switch ~/dev/nixfiles#personal --ask";
-      }
-    ];
-  };
 }

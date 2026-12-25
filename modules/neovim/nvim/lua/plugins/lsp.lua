@@ -94,7 +94,7 @@ local servers = {
             expr = nixfiles .. '.darwinConfigurations.professor.options',
           },
           home_manager = {
-            expr = nixfiles .. '.homeConfigurations.personal.options',
+            expr = nixfiles .. '.homeConfigurations.work.options',
           },
         },
       },

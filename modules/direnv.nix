@@ -1,5 +1,5 @@
 {
-  flake.homeModules.base =
+  flake.homeModules.cli =
     { config, ... }:
     {
       programs.direnv = {

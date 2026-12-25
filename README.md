@@ -5,13 +5,30 @@ Nix config for my machines, all built from one flake.
 - `professor` is my Mac, on nix-darwin.
 - `hermes` is a NixOS VM on Oracle Cloud. It runs [Hermes Agent](https://github.com/NousResearch/hermes-agent) on Claude Opus with a GPT fallback, plus a Rex terminal server.
 - `rio` is a headless Lenovo ThinkCentre M80q Gen 3 on NixOS. It runs Claude Code, experiments, and x86_64 builds.
-- `personal` and `work` are standalone home-manager configs, for my Mac and a Linux machine at work.
+- `work` is a standalone home-manager config for a Linux machine at work.
 
 Every machine gets fish with a Starship prompt, Neovim, lazygit, Claude Code, and Codex, plus Ghostty where there's a screen. `professor`, `hermes`, and `rio` share one tailnet. The Mac also gets Determinate Nix, Touch ID for sudo, and a pile of macOS defaults. It's all Gruvbox.
 
 The Mac runs nixpkgs' Linux builder VM as the remote builder `linux-builder-vz`. It boots on the first build or `sudo ssh linux-builder-vz`, powers off after 10 idle minutes, and then gives its store's disk space back to macOS. Every Linux build goes to it. Determinate's Native Linux Builder is off, so a Linux build fails when the VM can't run it instead of falling back to a 1-CPU builder.
 
-The layout follows the [dendritic pattern](https://github.com/mightyiam/dendritic). Every `.nix` file in `modules/` is a flake-parts module. Most configure one feature, like `git.nix` or `macos.nix`, for every machine that uses it. `modules/hosts/` and `modules/users/` define the machines.
+The layout follows the [dendritic pattern](https://github.com/mightyiam/dendritic). Every `.nix` file in `modules/` is a flake-parts module. Most configure one feature, like `git.nix` or `macos.nix`, for every machine that uses it. `modules/hosts/` has one file for each machine, named after its configuration.
+
+Files in `modules/` add their settings to the shared modules below. A machine or home imports each module whose rule it meets.
+
+| Module                                                    | Import it when                                                        | What it sets up                                                                         |
+| --------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `nixosModules.maxlarsson`, `darwinModules.maxlarsson`     | I log in to the machine.                                              | My account, its shell, and `homeModules.maxlarsson` through Home Manager                |
+| `nixosModules.nix-settings`, `darwinModules.nix-settings` | I run Nix on the machine.                                             | Binary caches, Nix features, the configuration revision, and Determinate Nix on the Mac |
+| `darwinModules.macos`                                     | The Mac should behave the way I like. It needs `maxlarsson`.          | Touch ID for sudo, the Dock, Finder, keyboard, and other macOS defaults                 |
+| `nixosModules.tailscale`, `darwinModules.tailscale`       | The machine is on my tailnet. On a Mac, it needs `maxlarsson`.        | Tailnet-only SSH on NixOS, and a warning when Tailscale is disconnected                 |
+| `darwinModules.linux-builder`                             | The Mac runs its Linux builds in a local VM. It needs `nix-settings`. | The VM and the build machine entry                                                      |
+| `homeModules.cli`                                         | I work in the home. `homeModules.maxlarsson` already imports it.      | Fish, Neovim, Git, and command-line tools, with no Git identity                         |
+| `homeModules.maxlarsson`                                  | Never directly. The system `maxlarsson` modules import it.            | `cli` and my Git identity                                                               |
+| `homeModules.ghostty`                                     | The home is on a machine with a screen.                               | Ghostty and its font                                                                    |
+
+The Linux builder's guest imports none of them. It only accepts builds over SSH as `builder`, and the Mac already has the caches.
+
+A setting for one machine goes in that machine's file. Any other setting goes in the module whose subject it matches. Add a module only when a setting matches none of them and a machine could do without it.
 
 ## Setup
 
@@ -26,7 +43,7 @@ home-manager switch --flake ~/dev/nixfiles#work
 
 After the first switch, `update` pulls and switches again.
 
-On a new Mac, install Determinate Nix with a case-sensitive store before the first switch. `modules/determinate.nix` turns off `use-case-hack`, which is only safe on that kind of store.
+On a new Mac, install Determinate Nix with a case-sensitive store before the first switch. `modules/nix-settings.nix` turns off `use-case-hack`, which is only safe on that kind of store.
 
 ```sh
 curl -fsSL https://install.determinate.systems/nix | sh -s -- install macos --case-sensitive --extra-conf 'use-case-hack = false'
