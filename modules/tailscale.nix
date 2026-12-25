@@ -3,6 +3,7 @@
     { config, lib, ... }:
     {
       services.tailscale.enable = true;
+      services.tailscale.extraSetFlags = [ "--ssh=false" ];
 
       # SSH is reachable from the tailnet only
       services.openssh.openFirewall = false;
