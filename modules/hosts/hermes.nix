@@ -56,10 +56,6 @@ in
             settings.AllowUsers = [ "maxlarsson" ];
           };
 
-          users.users.maxlarsson.openssh.authorizedKeys.keys = [
-            "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMNKdFNPD9RV6/ja025GL6/rGQn3elCYnKHh1/HEUnDk oracle_cloud_server"
-          ];
-
           services.hermes-agent = {
             enable = true;
             package = pkgs.hermes-agent.override {

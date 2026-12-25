@@ -31,6 +31,9 @@ in
         extraGroups = [ "wheel" ];
         shell = pkgs.fish;
         initialPassword = "changeme";
+        openssh.authorizedKeys.keys = [
+          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMNKdFNPD9RV6/ja025GL6/rGQn3elCYnKHh1/HEUnDk oracle_cloud_server"
+        ];
       };
 
       # changeme is public, so SSH must never accept a password
