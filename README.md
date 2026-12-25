@@ -3,11 +3,11 @@
 Nix config for my machines, all built from one flake.
 
 - `professor` is my Mac, on nix-darwin.
-- `hermes` is a NixOS VM on Oracle Cloud. It runs [Hermes Agent](https://github.com/NousResearch/hermes-agent) on Claude Opus with a GPT fallback, plus a Rex terminal server.
+- `tokyo` is a NixOS VM on Oracle Cloud. It runs [Hermes Agent](https://github.com/NousResearch/hermes-agent) on Claude Opus with a GPT fallback, plus a Rex terminal server.
 - `rio` is a headless Lenovo ThinkCentre M80q Gen 3 on NixOS. It runs Claude Code, experiments, and x86_64 builds.
 - `work` is a standalone home-manager config for a Linux machine at work.
 
-Every machine gets fish with a Starship prompt, Neovim, lazygit, Claude Code, and Codex, plus Ghostty where there's a screen. `professor`, `hermes`, and `rio` share one tailnet. The Mac also gets Determinate Nix, Touch ID for sudo, and a pile of macOS defaults. It's all Gruvbox.
+Every machine gets fish with a Starship prompt, Neovim, lazygit, Claude Code, and Codex, plus Ghostty where there's a screen. `professor`, `tokyo`, and `rio` share one tailnet. The Mac also gets Determinate Nix, Touch ID for sudo, and a pile of macOS defaults. It's all Gruvbox.
 
 The Mac runs nixpkgs' Linux builder VM as the remote builder `linux-builder-vz`. It boots on the first build or `sudo ssh linux-builder-vz`, powers off after 10 idle minutes, and then gives its store's disk space back to macOS. Every Linux build goes to it. Determinate's Native Linux Builder is off, so a Linux build fails when the VM can't run it instead of falling back to a 1-CPU builder.
 
@@ -36,7 +36,7 @@ Clone to `~/dev/nixfiles`. Neovim reads its config from the checkout, so edits a
 
 ```sh
 sudo darwin-rebuild switch --flake ~/dev/nixfiles#professor
-sudo nixos-rebuild switch --flake ~/dev/nixfiles#hermes
+sudo nixos-rebuild switch --flake ~/dev/nixfiles#tokyo
 sudo nixos-rebuild switch --flake ~/dev/nixfiles#rio
 home-manager switch --flake ~/dev/nixfiles#work
 ```
@@ -59,14 +59,14 @@ On a new Mac, install the [Tailscale app from Tailscale's download page](https:/
 
 A new NixOS host creates `maxlarsson` with the password `changeme`. sudo and the serial console both ask for it, so run `passwd` after the first login. Each switch warns until you do. Use a different password from the Mac's.
 
-On a new hermes, sign Hermes Agent in. The logins live in `/var/lib/hermes/.hermes/auth.json`, outside Nix.
+On a new tokyo, sign Hermes Agent in. The logins live in `/var/lib/hermes/.hermes/auth.json`, outside Nix.
 
 ```sh
 hermes auth add anthropic --type oauth
 hermes auth add openai-codex
 ```
 
-On a new hermes, run `sudo tailscale up`, open the URL it prints, and sign in to the same tailnet as the Mac. Then disable key expiry for hermes in the Tailscale admin console. Otherwise the server drops off the tailnet when its node key expires, after 180 days by default.
+On a new tokyo, run `sudo tailscale up`, open the URL it prints, and sign in to the same tailnet as the Mac. Then disable key expiry for tokyo in the Tailscale admin console. Otherwise the server drops off the tailnet when its node key expires, after 180 days by default.
 
 On a new rio, attach a monitor and keyboard. In the firmware setup, put Secure Boot into Setup Mode and set the machine to power on after a power loss. Then boot the NixOS installer from USB.
 
@@ -106,4 +106,4 @@ sudo systemd-cryptenroll --wipe-slot=tpm2 /dev/disk/by-partlabel/disk-main-luks
 sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7+15:sha256=0000000000000000000000000000000000000000000000000000000000000000 /dev/disk/by-partlabel/disk-main-luks
 ```
 
-The keys of tagged nodes don't expire, so the key expiry step for hermes doesn't apply.
+The keys of tagged nodes don't expire, so the key expiry step for tokyo doesn't apply.

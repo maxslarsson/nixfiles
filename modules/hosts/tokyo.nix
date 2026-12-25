@@ -3,7 +3,7 @@ let
   inherit (config.flake) nixosModules;
 in
 {
-  flake.nixosConfigurations.hermes = inputs.nixpkgs.lib.nixosSystem {
+  flake.nixosConfigurations.tokyo = inputs.nixpkgs.lib.nixosSystem {
     modules = [
       inputs.hermes-agent.nixosModules.default
       "${inputs.nixpkgs}/nixos/modules/virtualisation/oci-common.nix"
@@ -28,7 +28,7 @@ in
           nixpkgs.hostPlatform = "aarch64-linux";
           nixpkgs.overlays = [ inputs.hermes-agent.overlays.default ];
 
-          networking.hostName = "hermes";
+          networking.hostName = "tokyo";
           time.timeZone = "America/New_York";
 
           fonts.fontconfig.enable = false;
@@ -79,7 +79,7 @@ in
 
           home-manager.users.maxlarsson = {
             imports = [ inputs.rex.homeManagerModules.default ];
-            programs.fish.shellAbbrs.update = "git -C ~/dev/nixfiles pull && nh os switch ~/dev/nixfiles#hermes --ask";
+            programs.fish.shellAbbrs.update = "git -C ~/dev/nixfiles pull && nh os switch ~/dev/nixfiles#tokyo --ask";
             services.rex = {
               enable = true;
               tailscale = {
