@@ -27,6 +27,10 @@ in
           sessionVariables.CLAUDE_CODE_ENABLE_AUTO_MODE = 1;
         };
 
+        # Let Home Manager install and manage itself.
+        programs.home-manager.enable = true;
+        news.display = "silent";
+
         # user.signingkey is set outside this flake
         programs.git.settings = {
           commit.gpgsign = true;

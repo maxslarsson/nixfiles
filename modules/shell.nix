@@ -9,6 +9,7 @@
   flake.homeModules.cli =
     { pkgs, ... }:
     {
+      xdg.enable = true;
       home.file.".hushlogin".text = "";
 
       programs.fish = {
