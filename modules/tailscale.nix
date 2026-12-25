@@ -4,6 +4,11 @@
     {
       services.tailscale.enable = true;
 
+      # SSH is reachable from the tailnet only
+      services.openssh.openFirewall = false;
+      networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts =
+        lib.mkIf config.services.openssh.enable config.services.openssh.ports;
+
       # preSwitchChecks, unlike activation scripts, never run at boot before tailscaled is up
       system.preSwitchChecks.tailscale = ''
         ${lib.getExe config.services.tailscale.package} status --peers=false >/dev/null 2>&1 ||

@@ -24,6 +24,19 @@
       url = "https://flakehub.com/f/DeterminateSystems/determinate/3";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    nixos-hardware = {
+      url = "github:NixOS/nixos-hardware";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    disko = {
+      url = "github:nix-community/disko/latest";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    lanzaboote = {
+      url = "github:nix-community/lanzaboote/v1.2.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.pre-commit.follows = ""; # We don't use this, only lanzaboote's developers do
+    };
     hermes-agent = {
       url = "github:NousResearch/hermes-agent/v1.0.6";
       # hermes-agent doesn't build on our nixpkgs yet. Its nix/pm-packages.nix patches patchelf for 0.19.2, and our nixpkgs ships 0.15.2
