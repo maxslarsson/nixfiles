@@ -16,10 +16,14 @@ in
   };
 
   flake.darwinModules.maxlarsson = {
+    system.primaryUser = "maxlarsson";
+
     users.users.maxlarsson = {
       name = "maxlarsson";
       home = "/Users/maxlarsson";
     };
+
+    nixpkgs.config.allowUnfree = true;
     home-manager.users.maxlarsson = config.flake.homeModules.maxlarsson;
   };
 
@@ -49,6 +53,7 @@ in
         fi
       '';
 
+      nixpkgs.config.allowUnfree = true;
       home-manager.users.maxlarsson = config.flake.homeModules.maxlarsson;
     };
 

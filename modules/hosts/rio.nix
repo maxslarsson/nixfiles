@@ -15,7 +15,6 @@ in
         { pkgs, ... }:
         {
           nixpkgs.hostPlatform = "x86_64-linux";
-          nixpkgs.config.allowUnfree = true;
 
           networking.hostName = "rio";
           time.timeZone = "America/New_York";

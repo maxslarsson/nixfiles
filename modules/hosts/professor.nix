@@ -11,7 +11,6 @@ in
       darwinModules.nix-settings
       darwinModules.tailscale
       {
-        nixpkgs.config.allowUnfree = true;
         nixpkgs.hostPlatform = "aarch64-darwin";
 
         networking.hostName = "professor";
@@ -19,8 +18,6 @@ in
 
         # Used for backwards compatibility, read the changelog before changing
         system.stateVersion = 6;
-
-        system.primaryUser = "maxlarsson";
 
         home-manager.users.maxlarsson.imports = [ config.flake.homeModules.ghostty ];
 

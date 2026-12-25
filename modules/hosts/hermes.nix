@@ -26,7 +26,6 @@ in
         in
         {
           nixpkgs.hostPlatform = "aarch64-linux";
-          nixpkgs.config.allowUnfree = true;
           nixpkgs.overlays = [ inputs.hermes-agent.overlays.default ];
 
           networking.hostName = "hermes";
