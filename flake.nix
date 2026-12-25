@@ -35,7 +35,7 @@
     lanzaboote = {
       url = "github:nix-community/lanzaboote/v1.2.0";
       inputs.nixpkgs.follows = "nixpkgs";
-      inputs.pre-commit.follows = ""; # Only for developing lanzaboote
+      inputs.pre-commit.follows = ""; # We don't use this, only lanzaboote's developers do
     };
     hermes-agent = {
       url = "github:NousResearch/hermes-agent/v1.0.6";
