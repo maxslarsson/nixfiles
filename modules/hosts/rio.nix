@@ -12,7 +12,7 @@ in
       nixosModules.nix-settings
       nixosModules.tailscale
       (
-        { pkgs, ... }:
+        { config, pkgs, ... }:
         {
           nixpkgs.hostPlatform = "x86_64-linux";
 
@@ -60,13 +60,19 @@ in
             };
           };
 
-          boot.lanzaboote = {
-            enable = true;
-            pkiBundle = "/var/lib/sbctl";
+          # lanzaboote takes its generation limit and editor setting from here too
+          boot.loader.systemd-boot = {
+            enable = !config.boot.lanzaboote.enable;
             configurationLimit = 10;
+            editor = false;
+          };
+
+          # Secure Boot has to be off to install NixOS. The README says how to turn it on afterwards
+          boot.lanzaboote = {
+            enable = false;
+            pkiBundle = "/var/lib/sbctl";
             autoGenerateKeys.enable = true;
             autoEnrollKeys.enable = true;
-            settings.editor = false;
           };
           environment.systemPackages = [ pkgs.sbctl ];
 
