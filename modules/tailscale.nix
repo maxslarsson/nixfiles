@@ -1,20 +1,42 @@
 {
   flake.nixosModules.tailscale =
     { config, lib, ... }:
+    let
+      inherit (lib)
+        boolToString
+        getExe
+        mkEnableOption
+        mkIf
+        ;
+    in
     {
-      services.tailscale.enable = true;
-      services.tailscale.extraSetFlags = [ "--ssh=false" ];
+      options.services.tailscale.advertiseExitNode = mkEnableOption "advertising this machine as an exit node";
 
-      # SSH is reachable from the tailnet only
-      services.openssh.openFirewall = false;
-      networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts =
-        lib.mkIf config.services.openssh.enable config.services.openssh.ports;
+      config = {
+        services.tailscale = {
+          enable = true;
+          useRoutingFeatures = mkIf config.services.tailscale.advertiseExitNode "server";
+          extraSetFlags = [
+            "--ssh=false"
+            "--advertise-exit-node=${boolToString config.services.tailscale.advertiseExitNode}"
+          ];
+        };
 
-      # preSwitchChecks, unlike activation scripts, never run at boot before tailscaled is up
-      system.preSwitchChecks.tailscale = ''
-        ${lib.getExe config.services.tailscale.package} status --peers=false >/dev/null 2>&1 ||
-          echo "warning: Tailscale isn't connected. Run sudo tailscale up" >&2
-      '';
+        # Apply changed flags on every switch. Upstream only applies them when tailscaled starts
+        # https://github.com/NixOS/nixpkgs/issues/570148
+        systemd.services.tailscaled-set.wantedBy = [ "multi-user.target" ];
+
+        # SSH is reachable from the tailnet only
+        services.openssh.openFirewall = false;
+        networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts =
+          mkIf config.services.openssh.enable config.services.openssh.ports;
+
+        # preSwitchChecks, unlike activation scripts, never run at boot before tailscaled is up
+        system.preSwitchChecks.tailscale = ''
+          ${getExe config.services.tailscale.package} status --peers=false >/dev/null 2>&1 ||
+            echo "warning: Tailscale isn't connected. Run sudo tailscale up" >&2
+        '';
+      };
     };
 
   flake.darwinModules.tailscale =

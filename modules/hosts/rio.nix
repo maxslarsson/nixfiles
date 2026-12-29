@@ -88,6 +88,7 @@ in
           systemd.enableEmergencyMode = false;
 
           services.openssh.enable = true;
+          services.tailscale.advertiseExitNode = true;
 
           home-manager.users.maxlarsson.programs.fish.shellAbbrs.update =
             "git -C ~/dev/nixfiles pull && nh os switch ~/dev/nixfiles#rio --ask";

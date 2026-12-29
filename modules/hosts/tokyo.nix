@@ -50,6 +50,7 @@ in
           fileSystems."/boot".options = [ "umask=0077" ];
 
           services.openssh.enable = true;
+          services.tailscale.advertiseExitNode = true;
 
           services.hermes-agent = {
             enable = true;
