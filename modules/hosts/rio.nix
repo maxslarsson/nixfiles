@@ -11,6 +11,7 @@ in
       nixosModules.maxlarsson
       nixosModules.nix-settings
       nixosModules.tailscale
+      nixosModules.tailscale-exit-node
       (
         { pkgs, ... }:
         {

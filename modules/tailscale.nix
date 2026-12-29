@@ -17,6 +17,11 @@
       '';
     };
 
+  flake.nixosModules.tailscale-exit-node = {
+    services.tailscale.useRoutingFeatures = "server";
+    services.tailscale.extraSetFlags = [ "--advertise-exit-node" ];
+  };
+
   flake.darwinModules.tailscale =
     { config, ... }:
     {

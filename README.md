@@ -21,6 +21,7 @@ Files in `modules/` add their settings to the shared modules below. A machine or
 | `nixosModules.nix-settings`, `darwinModules.nix-settings` | I run Nix on the machine.                                             | Binary caches, Nix features, the configuration revision, and Determinate Nix on the Mac |
 | `darwinModules.macos`                                     | The Mac should behave the way I like. It needs `maxlarsson`.          | Touch ID for sudo, the Dock, Finder, keyboard, and other macOS defaults                 |
 | `nixosModules.tailscale`, `darwinModules.tailscale`       | The machine is on my tailnet. On a Mac, it needs `maxlarsson`.        | Tailnet-only SSH on NixOS, and a warning when Tailscale is disconnected                 |
+| `nixosModules.tailscale-exit-node`                        | The machine is an exit node for my tailnet. It needs `tailscale`.     | IP forwarding, and an exit node offer that I approve in the admin console               |
 | `darwinModules.linux-builder`                             | The Mac runs its Linux builds in a local VM. It needs `nix-settings`. | The VM and the build machine entry                                                      |
 | `homeModules.cli`                                         | I work in the home. `homeModules.maxlarsson` already imports it.      | Fish, Neovim, Git, and command-line tools, with no Git identity                         |
 | `homeModules.maxlarsson`                                  | Never directly. The system `maxlarsson` modules import it.            | `cli` and my Git identity                                                               |
@@ -58,6 +59,8 @@ softwareupdate --install-rosetta --agree-to-license
 On a new Mac, install the [Tailscale app from Tailscale's download page](https://tailscale.com/download/mac) and sign in. Nix doesn't install it, so each switch prints a warning until the app is installed and connected.
 
 A new NixOS host creates `maxlarsson` with the password `changeme`. sudo and the serial console both ask for it, so run `passwd` after the first login. Each switch warns until you do. Use a different password from the Mac's.
+
+tokyo and rio are exit nodes. On a new one, run `sudo systemctl start tailscaled-set.service` after the first `sudo tailscale up`. The first `tailscale up` clears the exit node setting, and this service applies it again. If you skip it, the host isn't offered as an exit node until the next boot. Then open the Machines page of the Tailscale admin console. From the host's menu, select **Edit exit node**, check **Allow exit node routing**, and select **Save**.
 
 On a new tokyo, sign Hermes Agent in. The logins live in `/var/lib/hermes/.hermes/auth.json`, outside Nix.
 
