@@ -59,7 +59,7 @@ On a new Mac, install the [Tailscale app from Tailscale's download page](https:/
 
 A new NixOS host creates `maxlarsson` with the password `changeme`. sudo and the serial console both ask for it, so run `passwd` after the first login. Each switch warns until you do. Use a different password from the Mac's.
 
-tokyo and rio are exit nodes, because they set `services.tailscale.advertiseExitNode`. On a new one, run `sudo systemctl start tailscaled-set.service` after the first `sudo tailscale up`. The first `tailscale up` clears the exit node setting, and this service applies it again. If you skip it, the host isn't offered as an exit node until the next boot. Then open the Machines page of the Tailscale admin console. From the host's menu, select **Edit exit node**, check **Allow exit node routing**, and select **Save**.
+tokyo and rio are exit nodes, because they set `services.tailscale.advertiseExitNode`. On a new one, run `sudo systemctl start tailscaled-set.service` after the first `sudo tailscale up`. The first `tailscale up` clears the exit node setting, and this service applies it again. If you skip it, the host isn't offered as an exit node until the next switch or boot. Then open the Machines page of the Tailscale admin console. From the host's menu, select **Edit exit node**, check **Allow exit node routing**, and select **Save**.
 
 On a new tokyo, sign Hermes Agent in. The logins live in `/var/lib/hermes/.hermes/auth.json`, outside Nix.
 

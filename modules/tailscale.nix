@@ -22,6 +22,10 @@
           ];
         };
 
+        # Apply changed flags on every switch. Upstream only applies them when tailscaled starts
+        # https://github.com/NixOS/nixpkgs/issues/570148
+        systemd.services.tailscaled-set.wantedBy = [ "multi-user.target" ];
+
         # SSH is reachable from the tailnet only
         services.openssh.openFirewall = false;
         networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts =
