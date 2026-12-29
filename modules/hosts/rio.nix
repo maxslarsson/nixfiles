@@ -11,7 +11,6 @@ in
       nixosModules.maxlarsson
       nixosModules.nix-settings
       nixosModules.tailscale
-      nixosModules.tailscale-exit-node
       (
         { config, pkgs, ... }:
         {
@@ -89,6 +88,7 @@ in
           systemd.enableEmergencyMode = false;
 
           services.openssh.enable = true;
+          services.tailscale.advertiseExitNode = true;
 
           home-manager.users.maxlarsson.programs.fish.shellAbbrs.update =
             "git -C ~/dev/nixfiles pull && nh os switch ~/dev/nixfiles#rio --ask";

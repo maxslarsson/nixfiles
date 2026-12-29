@@ -2,25 +2,30 @@
   flake.nixosModules.tailscale =
     { config, lib, ... }:
     {
-      services.tailscale.enable = true;
-      services.tailscale.extraSetFlags = [ "--ssh=false" ];
+      options.services.tailscale.advertiseExitNode = lib.mkEnableOption "advertising this machine as an exit node";
 
-      # SSH is reachable from the tailnet only
-      services.openssh.openFirewall = false;
-      networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts =
-        lib.mkIf config.services.openssh.enable config.services.openssh.ports;
+      config = {
+        services.tailscale = {
+          enable = true;
+          useRoutingFeatures = lib.mkIf config.services.tailscale.advertiseExitNode "server";
+          extraSetFlags = [
+            "--ssh=false"
+            "--advertise-exit-node=${lib.boolToString config.services.tailscale.advertiseExitNode}"
+          ];
+        };
 
-      # preSwitchChecks, unlike activation scripts, never run at boot before tailscaled is up
-      system.preSwitchChecks.tailscale = ''
-        ${lib.getExe config.services.tailscale.package} status --peers=false >/dev/null 2>&1 ||
-          echo "warning: Tailscale isn't connected. Run sudo tailscale up" >&2
-      '';
+        # SSH is reachable from the tailnet only
+        services.openssh.openFirewall = false;
+        networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts =
+          lib.mkIf config.services.openssh.enable config.services.openssh.ports;
+
+        # preSwitchChecks, unlike activation scripts, never run at boot before tailscaled is up
+        system.preSwitchChecks.tailscale = ''
+          ${lib.getExe config.services.tailscale.package} status --peers=false >/dev/null 2>&1 ||
+            echo "warning: Tailscale isn't connected. Run sudo tailscale up" >&2
+        '';
+      };
     };
-
-  flake.nixosModules.tailscale-exit-node = {
-    services.tailscale.useRoutingFeatures = "server";
-    services.tailscale.extraSetFlags = [ "--advertise-exit-node" ];
-  };
 
   flake.darwinModules.tailscale =
     { config, ... }:
