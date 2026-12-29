@@ -71,19 +71,26 @@ hermes auth add openai-codex
 
 On a new tokyo, run `sudo tailscale up`, open the URL it prints, and sign in to the same tailnet as the Mac. Then disable key expiry for tokyo in the Tailscale admin console. Otherwise the server drops off the tailnet when its node key expires, after 180 days by default.
 
-On a new rio, attach a monitor and keyboard. In the firmware setup, put Secure Boot into Setup Mode and set the machine to power on after a power loss. Then boot the NixOS installer from USB.
+On a new rio, attach a monitor and keyboard. In the firmware setup, turn Secure Boot off and set the machine to power on after a power loss. Then boot the NixOS installer from USB.
 
-The first command below erases the whole disk, Windows included. Run `lsblk` before it and check that the disk is `/dev/nvme0n1`. disko asks you to choose a disk encryption passphrase. Keep it after the install, because clearing the TPM brings the passphrase prompt back.
+The first command below erases the whole disk, Windows included. Run `lsblk` before it and check that the disk is `/dev/nvme0n1`. disko asks you to choose a disk encryption passphrase. Keep it after the install. rio asks for it at every boot until you enroll the TPM, and again if the TPM is cleared.
 
 ```sh
 sudo nix --extra-experimental-features "nix-command flakes" run github:nix-community/disko/latest -- --mode destroy,format,mount --flake github:maxslarsson/nixfiles#rio
 sudo nixos-install --flake github:maxslarsson/nixfiles#rio --no-root-passwd
 ```
 
-Unplug the USB stick, reboot, type the passphrase, and log in as `maxlarsson`. Change the password. Then check that rio created its Secure Boot keys and prepared them for the firmware. Both services must print `active`.
+Unplug the USB stick, reboot, type the passphrase, and log in as `maxlarsson`. Change the password.
 
 ```sh
 passwd
+```
+
+While you leave Secure Boot off, skip the Secure Boot and TPM steps below. If you enroll the TPM with Secure Boot off, it also releases the disk key to an OS that someone boots from a USB stick.
+
+To turn Secure Boot on, put it into Setup Mode in the firmware setup and boot rio. Set `boot.lanzaboote.enable = true` in `modules/hosts/rio.nix` and switch. Then check that rio created its Secure Boot keys and prepared them for the firmware. Both services must print `active`.
+
+```sh
 systemctl is-active generate-sb-keys.service prepare-sb-auto-enroll.service
 ```
 
