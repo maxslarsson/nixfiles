@@ -98,6 +98,8 @@ in
 
           users.users.maxlarsson.linger = true;
 
+          system.autoUpgrade.allowReboot = true;
+
           nix.gc = {
             automatic = true;
             dates = "weekly";
