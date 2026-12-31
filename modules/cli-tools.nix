@@ -18,7 +18,6 @@
         claude-code
         codex
         antigravity-cli
-        herdr
       ];
 
       programs = {
