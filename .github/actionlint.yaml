@@ -1,0 +1,7 @@
+# Temporary workaround: these are GitHub-hosted runners, not self-hosted ones,
+# but actionlint 1.7.12 doesn't know their labels. Delete this file once a
+# release includes https://github.com/rhysd/actionlint/pull/723.
+self-hosted-runner:
+  labels:
+    - ubuntu-26.04
+    - ubuntu-26.04-arm
