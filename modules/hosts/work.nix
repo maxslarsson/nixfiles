@@ -11,12 +11,14 @@ in
     modules = [
       homeModules.cli
       homeModules.ghostty
-      {
+      ({ pkgs, ... }: {
         home = {
           # Read the Home Manager release notes before changing
           stateVersion = "25.05";
           username = "mlarsson";
           homeDirectory = "/home/mlarsson";
+
+          packages = [ pkgs.herdr ];
 
           sessionPath = [
             "$HOME/go/bin"
@@ -38,7 +40,7 @@ in
         };
 
         programs.fish.shellAbbrs.update = "git -C ~/dev/nixfiles pull && nh home switch ~/dev/nixfiles#work --ask";
-      }
+      })
     ];
   };
 }
