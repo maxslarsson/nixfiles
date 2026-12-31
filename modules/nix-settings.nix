@@ -16,7 +16,18 @@ let
 in
 {
   flake.nixosModules.nix-settings = {
-    system = { inherit configurationRevision; };
+    system = {
+      inherit configurationRevision;
+
+      autoUpgrade = {
+        enable = true;
+        # nixos-rebuild picks the configuration named after the host
+        flake = "github:maxslarsson/nixfiles";
+        dates = "Sun 04:00";
+        # --upgrade only updates channels, and a flake build reads none
+        upgrade = false;
+      };
+    };
 
     nix.settings = binaryCaches // {
       experimental-features = [

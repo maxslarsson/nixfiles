@@ -15,16 +15,16 @@ The layout follows the [dendritic pattern](https://github.com/mightyiam/dendriti
 
 Files in `modules/` add their settings to the shared modules below. A machine or home imports each module whose rule it meets.
 
-| Module                                                    | Import it when                                                        | What it sets up                                                                         |
-| --------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `nixosModules.maxlarsson`, `darwinModules.maxlarsson`     | I log in to the machine.                                              | My account, its shell, and `homeModules.maxlarsson` through Home Manager                |
-| `nixosModules.nix-settings`, `darwinModules.nix-settings` | I run Nix on the machine.                                             | Binary caches, Nix features, the configuration revision, and Determinate Nix on the Mac |
-| `darwinModules.macos`                                     | The Mac should behave the way I like. It needs `maxlarsson`.          | Touch ID for sudo, the Dock, Finder, keyboard, and other macOS defaults                 |
-| `nixosModules.tailscale`, `darwinModules.tailscale`       | The machine is on my tailnet. On a Mac, it needs `maxlarsson`.        | Tailnet-only SSH and an optional exit node on NixOS, and a warning when disconnected    |
-| `darwinModules.linux-builder`                             | The Mac runs its Linux builds in a local VM. It needs `nix-settings`. | The VM and the build machine entry                                                      |
-| `homeModules.cli`                                         | I work in the home. `homeModules.maxlarsson` already imports it.      | Fish, Neovim, Git, and command-line tools, with no Git identity                         |
-| `homeModules.maxlarsson`                                  | Never directly. The system `maxlarsson` modules import it.            | `cli` and my Git identity                                                               |
-| `homeModules.ghostty`                                     | The home is on a machine with a screen.                               | Ghostty and its font                                                                    |
+| Module                                                    | Import it when                                                        | What it sets up                                                                                                    |
+| --------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `nixosModules.maxlarsson`, `darwinModules.maxlarsson`     | I log in to the machine.                                              | My account, its shell, and `homeModules.maxlarsson` through Home Manager                                           |
+| `nixosModules.nix-settings`, `darwinModules.nix-settings` | I run Nix on the machine.                                             | Binary caches, Nix features, the configuration revision, a weekly upgrade on NixOS, and Determinate Nix on the Mac |
+| `darwinModules.macos`                                     | The Mac should behave the way I like. It needs `maxlarsson`.          | Touch ID for sudo, the Dock, Finder, keyboard, and other macOS defaults                                            |
+| `nixosModules.tailscale`, `darwinModules.tailscale`       | The machine is on my tailnet. On a Mac, it needs `maxlarsson`.        | Tailnet-only SSH and an optional exit node on NixOS, and a warning when disconnected                               |
+| `darwinModules.linux-builder`                             | The Mac runs its Linux builds in a local VM. It needs `nix-settings`. | The VM and the build machine entry                                                                                 |
+| `homeModules.cli`                                         | I work in the home. `homeModules.maxlarsson` already imports it.      | Fish, Neovim, Git, and command-line tools, with no Git identity                                                    |
+| `homeModules.maxlarsson`                                  | Never directly. The system `maxlarsson` modules import it.            | `cli` and my Git identity                                                                                          |
+| `homeModules.ghostty`                                     | The home is on a machine with a screen.                               | Ghostty and its font                                                                                               |
 
 The Linux builder's guest imports none of them. It only accepts builds over SSH as `builder`, and the Mac already has the caches.
 
@@ -42,6 +42,8 @@ home-manager switch --flake ~/dev/nixfiles#work
 ```
 
 After the first switch, `update` pulls and switches again.
+
+tokyo and rio also switch to GitHub's `main` every Sunday at 04:00, or at the next boot if they were off. That undoes any configuration change you switched to but didn't merge. tokyo reboots itself when the kernel or initrd changes. rio doesn't, because until you enroll the TPM it would wait at the disk passphrase prompt, so reboot it yourself to get a new kernel.
 
 On a new Mac, install Determinate Nix with a case-sensitive store before the first switch. `modules/nix-settings.nix` turns off `use-case-hack`, which is only safe on that kind of store.
 
@@ -87,7 +89,7 @@ passwd
 
 While you leave Secure Boot off, skip the Secure Boot and TPM steps below. If you enroll the TPM with Secure Boot off, it also releases the disk key to an OS that someone boots from a USB stick.
 
-To turn Secure Boot on, put it into Setup Mode in the firmware setup and boot rio. Set `boot.lanzaboote.enable = true` in `modules/hosts/rio.nix` and switch. Then check that rio created its Secure Boot keys and prepared them for the firmware. Both services must print `active`.
+To turn Secure Boot on, put it into Setup Mode in the firmware setup and boot rio. Set `boot.lanzaboote.enable = true` in `modules/hosts/rio.nix`, and merge the change to `main` before you switch. Otherwise the Sunday upgrade goes back to `main`'s unsigned boot files, which Secure Boot refuses to start. After the switch, check that rio created its Secure Boot keys and prepared them for the firmware. Both services must print `active`.
 
 ```sh
 systemctl is-active generate-sb-keys.service prepare-sb-auto-enroll.service
@@ -107,6 +109,8 @@ sudo tailscale up --advertise-tags=tag:server
 ```
 
 From then on, the TPM unlocks the disk at boot, but only while Secure Boot is on with these keys. If someone turns Secure Boot off or boots another OS, the disk stays locked without the passphrase. The zeros are the value of PCR 15 before any disk is unlocked. They stop someone from booting rio with a disk of their own and then asking the TPM for the key to yours. A normal boot still asks for your login. This stops someone who steals rio and tries another OS, but not a skilled attacker with time and the hardware. There is no firmware password, so anyone can wipe rio by turning Secure Boot off in the firmware setup and booting an installer.
+
+Once rio boots without the passphrase, you can set `system.autoUpgrade.allowReboot = true` in `modules/hosts/rio.nix`, so it reboots itself for a new kernel like tokyo does.
 
 A BIOS update, a Secure Boot database update, or clearing the TPM can bring the passphrase prompt back. If it does, type the passphrase, check `bootctl status`, remove the old TPM enrollment, and enroll the TPM again.
 
