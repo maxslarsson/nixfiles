@@ -7,7 +7,7 @@ in
     modules = [
       inputs.disko.nixosModules.disko
       inputs.lanzaboote.nixosModules.lanzaboote
-      inputs.nixos-hardware.nixosModules.common-cpu-intel
+      inputs.nixos-hardware.nixosModules.lenovo-thinkcentre-m80q-gen3
       nixosModules.maxlarsson
       nixosModules.nix-settings
       nixosModules.tailscale
@@ -79,7 +79,6 @@ in
           # Intel microcode and the iGPU firmware
           hardware.enableRedistributableFirmware = true;
           hardware.graphics.enable = true;
-          hardware.intelgpu.vaapiDriver = "intel-media-driver";
           services.fwupd.enable = true;
 
           services.userborn.enable = true;

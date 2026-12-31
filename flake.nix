@@ -25,7 +25,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nixos-hardware = {
-      url = "github:NixOS/nixos-hardware";
+      # TODO: go back to NixOS/nixos-hardware once the ThinkCentre M80q Gen 3 profile is merged there
+      url = "github:maxslarsson/nixos-hardware/lenovo-thinkcentre-m80q-gen3";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     disko = {
