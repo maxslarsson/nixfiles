@@ -43,7 +43,7 @@ home-manager switch --flake ~/dev/nixfiles#work
 
 After the first switch, `update` pulls and switches again.
 
-tokyo and rio also switch to GitHub's `main` every Sunday at 04:00, or at the next boot if they were off. That undoes any configuration change you switched to but didn't merge. tokyo reboots itself when the kernel or initrd changes. rio doesn't, because until you enroll the TPM it would wait at the disk passphrase prompt, so reboot it yourself to get a new kernel.
+tokyo and rio also switch to GitHub's `main` every Sunday at 04:00, or at the next boot if they were off. That undoes any configuration change you switched to but didn't merge. They reboot themselves when the kernel or initrd changes. Until you enroll rio's TPM, such a reboot leaves rio offline at the disk passphrase prompt.
 
 On a new Mac, install Determinate Nix with a case-sensitive store before the first switch. `modules/nix-settings.nix` turns off `use-case-hack`, which is only safe on that kind of store.
 
@@ -109,8 +109,6 @@ sudo tailscale up --advertise-tags=tag:server
 ```
 
 From then on, the TPM unlocks the disk at boot, but only while Secure Boot is on with these keys. If someone turns Secure Boot off or boots another OS, the disk stays locked without the passphrase. The zeros are the value of PCR 15 before any disk is unlocked. They stop someone from booting rio with a disk of their own and then asking the TPM for the key to yours. A normal boot still asks for your login. This stops someone who steals rio and tries another OS, but not a skilled attacker with time and the hardware. There is no firmware password, so anyone can wipe rio by turning Secure Boot off in the firmware setup and booting an installer.
-
-Once rio boots without the passphrase, you can set `system.autoUpgrade.allowReboot = true` in `modules/hosts/rio.nix`, so it reboots itself for a new kernel like tokyo does.
 
 A BIOS update, a Secure Boot database update, or clearing the TPM can bring the passphrase prompt back. If it does, type the passphrase, check `bootctl status`, remove the old TPM enrollment, and enroll the TPM again.
 
