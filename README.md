@@ -21,6 +21,7 @@ Files in `modules/` add their settings to the shared modules below. A machine or
 | `nixosModules.nix-settings`, `darwinModules.nix-settings` | I run Nix on the machine.                                             | Binary caches, Nix features, the configuration revision, a weekly upgrade on NixOS, and Determinate Nix on the Mac |
 | `darwinModules.macos`                                     | The Mac should behave the way I like. It needs `maxlarsson`.          | Touch ID for sudo, the Dock, Finder, keyboard, and other macOS defaults                                            |
 | `nixosModules.headless`                                   | Nobody is at the machine's keyboard.                                  | SSH, reboots after upgrades, going back to the last system that booted, and no emergency shell                     |
+| `nixosModules.secure-boot`                                | Secure Boot is on, or I'm turning it on after installing NixOS.       | lanzaboote, creating and enrolling the Secure Boot keys, and `sbctl`                                               |
 | `nixosModules.tailscale`, `darwinModules.tailscale`       | The machine is on my tailnet. On a Mac, it needs `maxlarsson`.        | Tailnet-only SSH and an optional exit node on NixOS, and a warning when disconnected                               |
 | `darwinModules.linux-builder`                             | The Mac runs its Linux builds in a local VM. It needs `nix-settings`. | The VM and the build machine entry                                                                                 |
 | `homeModules.cli`                                         | I work in the home. `homeModules.maxlarsson` already imports it.      | Fish, Neovim, Git, and command-line tools, with no Git identity                                                    |
@@ -90,7 +91,7 @@ passwd
 
 While you leave Secure Boot off, skip the Secure Boot and TPM steps below. If you enroll the TPM with Secure Boot off, it also releases the disk key to an OS that someone boots from a USB stick.
 
-To turn Secure Boot on, put it into Setup Mode in the firmware setup and boot rio. Set `boot.lanzaboote.enable = true` in `modules/hosts/rio.nix`, and merge the change to `main` before you switch. Otherwise the Sunday upgrade goes back to `main`'s unsigned boot files, which Secure Boot refuses to start. After the switch, check that rio created its Secure Boot keys and prepared them for the firmware. Both services must print `active`.
+To turn Secure Boot on, put it into Setup Mode in the firmware setup and boot rio. In `modules/hosts/rio.nix`, import `nixosModules.secure-boot` and remove `boot.loader.systemd-boot.enable = true`, because lanzaboote installs systemd-boot itself. Merge the change to `main` before you switch. Otherwise the Sunday upgrade goes back to `main`'s unsigned boot files, which Secure Boot refuses to start. After the switch, check that rio created its Secure Boot keys and prepared them for the firmware. Both services must print `active`.
 
 ```sh
 systemctl is-active generate-sb-keys.service prepare-sb-auto-enroll.service
