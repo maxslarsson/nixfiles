@@ -43,7 +43,7 @@ home-manager switch --flake ~/dev/nixfiles#work
 
 After the first switch, `update` pulls and switches again.
 
-tokyo and rio also switch to GitHub's `main` every Sunday at 04:00, or at the next boot if they were off. That undoes any configuration change you switched to but didn't merge. They reboot themselves when the kernel or initrd changes. Until you enroll rio's TPM, such a reboot leaves rio offline at the disk passphrase prompt.
+tokyo and rio also switch to GitHub's `main` every Sunday at 04:00, or at the next boot if they were off. That undoes any configuration change you switched to but didn't merge. They reboot themselves when the kernel or initrd changes. If the new system fails to boot three times, the boot loader goes back to the one before it. Until you enroll rio's TPM, such a reboot leaves rio offline at the disk passphrase prompt.
 
 On a new Mac, install Determinate Nix with a case-sensitive store before the first switch. `modules/nix-settings.nix` turns off `use-case-hack`, which is only safe on that kind of store.
 

@@ -71,6 +71,7 @@ in
           boot.lanzaboote = {
             enable = false;
             pkiBundle = "/var/lib/sbctl";
+            bootCounting.initialTries = config.boot.loader.systemd-boot.bootCounting.tries;
             autoGenerateKeys.enable = true;
             autoEnrollKeys.enable = true;
           };

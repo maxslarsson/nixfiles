@@ -30,6 +30,14 @@ in
       };
     };
 
+    # A new generation that fails to boot three times is skipped for the one before it
+    boot.loader.systemd-boot.bootCounting.enable = true;
+    # Without these, a failed boot hangs instead of rebooting for the next try
+    boot.kernelParams = [
+      "panic=10"
+      "boot.panic_on_fail"
+    ];
+
     nix.settings = binaryCaches // {
       experimental-features = [
         "nix-command"
