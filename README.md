@@ -20,6 +20,7 @@ Files in `modules/` add their settings to the shared modules below. A machine or
 | `nixosModules.maxlarsson`, `darwinModules.maxlarsson`     | I log in to the machine.                                              | My account, its shell, and `homeModules.maxlarsson` through Home Manager                                           |
 | `nixosModules.nix-settings`, `darwinModules.nix-settings` | I run Nix on the machine.                                             | Binary caches, Nix features, the configuration revision, a weekly upgrade on NixOS, and Determinate Nix on the Mac |
 | `darwinModules.macos`                                     | The Mac should behave the way I like. It needs `maxlarsson`.          | Touch ID for sudo, the Dock, Finder, keyboard, and other macOS defaults                                            |
+| `nixosModules.headless`                                   | Nobody is at the machine's keyboard.                                  | SSH, reboots after upgrades, going back to the last system that booted, and no emergency shell                     |
 | `nixosModules.tailscale`, `darwinModules.tailscale`       | The machine is on my tailnet. On a Mac, it needs `maxlarsson`.        | Tailnet-only SSH and an optional exit node on NixOS, and a warning when disconnected                               |
 | `darwinModules.linux-builder`                             | The Mac runs its Linux builds in a local VM. It needs `nix-settings`. | The VM and the build machine entry                                                                                 |
 | `homeModules.cli`                                         | I work in the home. `homeModules.maxlarsson` already imports it.      | Fish, Neovim, Git, and command-line tools, with no Git identity                                                    |
@@ -43,7 +44,7 @@ home-manager switch --flake ~/dev/nixfiles#work
 
 After the first switch, `update` pulls and switches again.
 
-tokyo and rio also switch to GitHub's `main` every Sunday at 04:00, or at the next boot if they were off. That undoes any configuration change you switched to but didn't merge. They reboot themselves when the kernel or initrd changes. Until you enroll rio's TPM, such a reboot leaves rio offline at the disk passphrase prompt.
+tokyo and rio also switch to GitHub's `main` every Sunday at 04:00, or at the next boot if they were off. That undoes any configuration change you switched to but didn't merge. They reboot themselves when the kernel or initrd changes. If the new system fails to boot three times, the boot loader goes back to the one before it. Until you enroll rio's TPM, such a reboot leaves rio offline at the disk passphrase prompt.
 
 On a new Mac, install Determinate Nix with a case-sensitive store before the first switch. `modules/nix-settings.nix` turns off `use-case-hack`, which is only safe on that kind of store.
 

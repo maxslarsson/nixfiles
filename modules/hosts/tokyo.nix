@@ -7,6 +7,7 @@ in
     modules = [
       inputs.hermes-agent.nixosModules.default
       "${inputs.nixpkgs}/nixos/modules/virtualisation/oci-common.nix"
+      nixosModules.headless
       nixosModules.maxlarsson
       nixosModules.nix-settings
       nixosModules.tailscale
@@ -49,7 +50,6 @@ in
 
           fileSystems."/boot".options = [ "umask=0077" ];
 
-          services.openssh.enable = true;
           services.tailscale.advertiseExitNode = true;
 
           services.hermes-agent = {

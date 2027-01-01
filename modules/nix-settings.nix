@@ -26,7 +26,6 @@ in
         dates = "Sun 04:00";
         # --upgrade only updates channels, and a flake build reads none
         upgrade = false;
-        allowReboot = true;
       };
     };
 
