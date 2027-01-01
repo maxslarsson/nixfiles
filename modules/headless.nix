@@ -13,5 +13,7 @@
 
     # Nobody is at the console to use the emergency shell, so keep booting toward SSH
     systemd.enableEmergencyMode = false;
+
+    boot.loader.grub.splashImage = null;
   };
 }
