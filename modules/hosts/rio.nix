@@ -8,6 +8,7 @@ in
       inputs.disko.nixosModules.disko
       inputs.lanzaboote.nixosModules.lanzaboote
       inputs.nixos-hardware.nixosModules.lenovo-thinkcentre-m80q-gen3
+      nixosModules.headless
       nixosModules.maxlarsson
       nixosModules.nix-settings
       nixosModules.tailscale
@@ -84,10 +85,6 @@ in
 
           services.userborn.enable = true;
 
-          # The emergency shell needs a root password, which rio doesn't have, so keep booting toward SSH
-          systemd.enableEmergencyMode = false;
-
-          services.openssh.enable = true;
           services.tailscale.advertiseExitNode = true;
 
           home-manager.users.maxlarsson.programs.fish.shellAbbrs.update =
