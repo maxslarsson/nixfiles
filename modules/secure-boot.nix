@@ -13,11 +13,8 @@
     {
       imports = [ inputs.lanzaboote.nixosModules.lanzaboote ];
 
-      # lanzaboote installs systemd-boot itself, but takes its generation limit and editor setting from here
-      boot.loader.systemd-boot = {
-        enable = lib.mkForce false;
-        editor = false;
-      };
+      # lanzaboote installs systemd-boot itself, but takes its editor setting from here
+      boot.loader.systemd-boot.editor = false;
 
       boot.lanzaboote = {
         enable = true;
