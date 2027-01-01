@@ -91,7 +91,7 @@ passwd
 
 While you leave Secure Boot off, skip the Secure Boot and TPM steps below. If you enroll the TPM with Secure Boot off, it also releases the disk key to an OS that someone boots from a USB stick.
 
-To turn Secure Boot on, put it into Setup Mode in the firmware setup and boot rio. In `modules/hosts/rio.nix`, import `nixosModules.secure-boot` and remove `enable = true` from `boot.loader.systemd-boot`, because lanzaboote installs systemd-boot itself. Merge the change to `main` before you switch. Otherwise the Sunday upgrade goes back to `main`'s unsigned boot files, which Secure Boot refuses to start. After the switch, check that rio created its Secure Boot keys and prepared them for the firmware. Both services must print `active`.
+To turn Secure Boot on, put it into Setup Mode in the firmware setup and boot rio. In `modules/hosts/rio.nix`, import `nixosModules.secure-boot` and remove `boot.loader.systemd-boot.enable = true`, because lanzaboote installs systemd-boot itself. Merge the change to `main` before you switch. Otherwise the Sunday upgrade goes back to `main`'s unsigned boot files, which Secure Boot refuses to start. After the switch, check that rio created its Secure Boot keys and prepared them for the firmware. Both services must print `active`.
 
 ```sh
 systemctl is-active generate-sb-keys.service prepare-sb-auto-enroll.service
